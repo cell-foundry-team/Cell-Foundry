@@ -7,8 +7,7 @@ Ported as-is from the notebook (not re-derived, not redesigned): LoRA insertion 
 install_lora / merge_lora), the flow-target generation (Cellpose dynamics.labels_to_flows), the
 cell-centred random-crop sampler, the segmentation loss (BCE + weighted Dice + flow MSE), AMP
 precision handling (bf16 falls back to fp16 if unsupported), checkpoint selection by validation
-Dice. See local-only/DINOCell_Finetune_Scoping.md (Pavin's personal notes, not part of this repo)
-for the full cell-by-cell mapping back to the notebook.
+Dice.
 
 Changed from the notebook, on purpose:
   * Split comes from a shared split JSON (split_io.load_split), not the notebook's own internal
@@ -30,12 +29,12 @@ installed together. To score a trained checkpoint afterwards, use run_dinocell_b
 --weights flag with the merged .pt this script writes (scoring runs fine in either environment
 once the mask is a plain .tif file).
 
-NOT YET RUN by anyone. Written from a full read of the notebook (2026-11-05); not executed, not
-tested end to end. The notebook's own result (best validation Dice 0.767 at step 750, instance
-F1 0.3905 -- see project_cellfoundry_ground_truth.md) is the only real reference result that
-exists for DINOCell fine-tuning; nothing from this script has been compared against it yet.
+Status: run on CAIRO on 5 Nov 2026 (raw images, 1000 steps, seeds 0, 1, 2); scores are in
+Results/dinocell_finetune_v1/. The first run collapsed because of a loss bug (fixed, see the note above
+segmentation_loss); the buggy runs are kept there only as a record. The notebook's own result (best
+validation Dice 0.767 at step 750, instance F1 0.3905) is the reference for comparison.
 
-Preprocessing CLI examples (once this has actually been run once successfully):
+Preprocessing CLI examples:
     uv run python finetune_dinocell.py --split-file ../../../splits/porcine_bf_v1.json \\
         --group-dir "<data>/Training_porcine_bf" --out-root "<results, OUTSIDE the repo>" \\
         --preprocess none --label dinocell-ft-raw-v1-s0 --seed 0
@@ -107,10 +106,6 @@ class Config:
     positive_weight_cap: float = 10.0
     dice_weight: float = 0.5
     seed: int = 0
-
-
-class LoRALinear:  # placeholder name kept for the docstring cross-reference below; real class follows
-    pass
 
 
 def install_lora(model, config: Config):
@@ -250,7 +245,7 @@ def prepare_dataset(pairs, directory: Path, prefix: str, preprocess: str):
 
 def load_patch(path: Path, crop_size: int, rng: np.random.Generator) -> dict:
     """Ported unchanged from the notebook cell 19: cell-centred random crop (same logic
-    tools/inspect_annotations.py simulates -- see Study_Log_Topic4_Patches.md, local-only/)."""
+    tools/inspect_annotations.py simulates)."""
     with np.load(path, allow_pickle=False) as data:
         image, labels, flows = data["image"], data["labels"], data["flows"]
     height, width = labels.shape
@@ -309,6 +304,8 @@ def patch_tensors(sample, device, config: Config, *, augment=False, gamma=None, 
 
 
 # --------------------------------------------------------------------------- loss / metrics (ported; background BCE term fixed on 5 Nov: was log(2-p), must be log(1-p) as in IMES's notebook)
+# Keep `(-probability).log1p()` below: it is log(1 - p). With log(2 - p) the model collapsed to "everything is fat"
+# (the *_BUGGY_loss runs in Results/dinocell_finetune_v1/).
 def segmentation_loss(predictions, targets, config: Config):
     flow_dx, flow_dy, probability = [p.float() for p in predictions]
     truth = targets[:, 2]
@@ -356,10 +353,9 @@ def instance_counts(predictions, labels, config: Config):
 
 def evaluate(model, prepared, config: Config, device, amp_dtype):
     """Ported unchanged from the notebook cell 21: the SAME 12 fixed patches every time (seeded
-    by config.seed + 10000 + index), not whole images. This reproduces the known validation blind
-    spot discussed in Study_Log_Topic4_Patches.md (local-only/): at most ~25% of each val image is
-    ever scored here, and only near cells. Kept as-is for a faithful port; whole-image validation
-    is a separate, larger change (see the scoping doc's open question), not done here."""
+    by config.seed + 10000 + index), not whole images. This has a known validation blind
+    spot: at most ~25% of each val image is ever scored here, and only near cells. Kept as-is for a
+    faithful port; whole-image validation is a separate, larger change, not done here."""
     import torch
 
     was_training = model.training

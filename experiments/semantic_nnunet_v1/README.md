@@ -6,7 +6,7 @@ segmentation should be enough and is easier"). Same split (`splits/porcine_bf_v1
 scorer (`scripts/score_masks_v2.py`, unchanged) as the cpdino-vitb experiment, so the area numbers
 are directly comparable.
 
-**Status: written, not run yet.** Nothing here has been executed on real data.
+**Status: run on CAIRO (9 Nov 2026): 10-epoch results in `Results/nnunet_semantic_v1/`, 50 and 100 epochs (validation only) in its `longer_runs/`.**
 
 Why nnU-Net: it configures patch size, network depth and batch size itself from the dataset,
 has published small-data results (e.g. 46 training images), Apache-2.0 licence, maintained

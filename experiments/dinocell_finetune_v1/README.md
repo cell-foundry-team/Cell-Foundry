@@ -4,11 +4,9 @@ LoRA fine-tuning of IMES's DINOCell base checkpoint on the shared split `splits/
 ported from IMES's Colab notebook, with the same preprocessing choices as the cpdino-vitb
 experiment so numbers are comparable. Scoring uses `scripts/score_masks_v2.py`, unchanged.
 
-**Status: written, not run end to end.** A 1-step run on a Mac got through data loading, flow
-generation and model + LoRA construction (2,912,387 trainable of 100,528,771 parameters, the same
-count as IMES's own run) and then ran out of memory in the first forward pass on Apple's GPU (MPS).
-The training step, the validation loop and the export have never run. The prediction script's input
-conversion was checked against the training one (identical) and its sliding window on a stand-in model.
+**Status: trained and scored on CAIRO (5 Nov 2026; V100, raw images, 1000 steps, 3 seeds).** Results, including the first run that
+collapsed because of the loss bug, are in `Results/dinocell_finetune_v1/`. A Mac (MPS) runs out of memory in the first forward pass, so training
+needs a CUDA GPU. `predict_dinocell_split.py` has not been used for those results (they were scored with the scripts in the results README).
 
 ## Folder contents
 
