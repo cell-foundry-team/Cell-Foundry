@@ -97,7 +97,8 @@ def main(argv: list[str] | None = None) -> int:
 
     for idx in range(a.k):
         splits = fold_split(folds, idx, a.seed)
-        assert not (set(splits["train"]) & set(splits["val"]) & set(splits["test"]))
+        tr, va, te = set(splits["train"]), set(splits["val"]), set(splits["test"])
+        assert not (tr & va) and not (tr & te) and not (va & te), "train, val and test must not overlap"
         assert sum(len(v) for v in splits.values()) == len(names)
         name = f"porcine_bf_kfold{a.k}_fold{idx}"
         rec = {"name": name, "seed": a.seed, "fingerprint": fingerprint(splits),
