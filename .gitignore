@@ -67,3 +67,8 @@ active_learning/**/reports/
 active_learning/**/review.csv
 active_learning/**/*.html
 active_learning/**/demo_cycle/
+
+# Result PDFs and meeting decks embed IMES microscopy images (not ours to redistribute).
+# Keep them locally; commit score tables (CSV) and READMEs instead.
+Results/*.pdf
+Slides/*.pptx
