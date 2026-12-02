@@ -1,0 +1,23 @@
+subset,name,candidates,ignore_pct,annotated_fat_pct,note
+train,CLD-AIM-04 PIG 10x Training Positiv_10,52,2.19,22.89,
+train,CLD-AIM-04 PIG 10x Training Positiv_11,43,2.44,20.41,
+train,CLD-AIM-04 PIG 10x Training Positiv_14,20,0.76,18.01,
+train,CLD-AIM-04 PIG 10x Training Positiv_15,26,1.45,19.41,
+train,CLD-AIM-04 PIG 10x Training Positiv_17,12,0.92,22.61,
+train,CLD-AIM-04 PIG 10x Training Positiv_18,10,0.24,21.34,
+train,CLD-AIM-04 PIG 10x Training Positiv_21,2,0.04,19.9,
+train,CLD-AIM-04 PIG 10x Training Positiv_24,6,0.21,23.06,
+train,CLD-AIM-04 PIG 10x Training Positiv_25,28,0.81,15.89,
+train,CLD-AIM-04 PIG 10x Training Positiv_27,46,1.93,17.49,
+train,CLD-AIM-04 PIG 10x Training Positiv_28,95,5.1,15.45,
+train,CLD-AIM-04 PIG 10x Training Positiv_29,21,1.35,15.69,
+train,CLD-AIM-04 PIG 10x Training Positiv_30,60,2.95,15.48,
+train,CLD-AIM-04 PIG 10x Training Positiv_7,62,3.19,20.3,
+train,CLD-AIM-04 PIG 10x Training Positiv_8,52,2.16,26.57,
+train,CLD-AIM-04 PIG 10x Training Positiv_9,26,1.32,22.61,
+train,PAD11a_D1_10x_Ctrl,0,0.0,0.26,control: no ignore
+train,PAD11c_B5_10x_Diff,38,1.67,10.87,
+val,CLD-AIM-04 PIG 10x Training Negativ_2,0,0.0,0.32,control: no ignore
+val,CLD-AIM-04 PIG 10x Training Positiv_16,19,1.45,25.53,
+val,CLD-AIM-04 PIG 10x Training Positiv_19,20,0.79,15.95,
+val,CLD-AIM-04 PIG 10x Training Positiv_22,1,0.02,25.99,
