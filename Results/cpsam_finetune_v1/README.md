@@ -18,6 +18,9 @@ Difference 0.31 pp is under the 0.5 pp tie margin, so raw stays. Raw was locked 
 | zero-shot cpsam | 6.32 | -6.32 | 0.573 | +127% | 57 objects |
 | fine-tuned raw | 1.82 ± 0.36 | +1.00 ± 0.65 | 0.853 | +2.9% | 2.3 objects (2 annotated) |
 
+Cross-check: a 4-fold over all 28 images (every image tested once; scripts in PR #50) gives about 2.3 pp over the 25 fat images, so 1.82 pp
+on these 5 fat test images should not be quoted as the typical error.
+
 Per image the signs differ (Positiv_12 and 23 over-estimated in every seed, Positiv_13 under-estimated), so the signed mean hides the
 per-image error. The IMES mask is incomplete, so a positive difference is not proof of an error.
 
