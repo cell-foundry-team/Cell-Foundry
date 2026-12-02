@@ -1,0 +1,28 @@
+# Stage 0: reproduce v1 "FT raw" (cpdino-vitb-ft-raw-v1-s0/s1/s2) with our own training loop.
+# Every value below is the v1 value (Cellpose 4.2.1.1 train_seg defaults + our v1 choices).
+# Only the values listed in ALLOWED (v2_config.py) are implemented; anything else stops the run.
+
+[model]
+base_model = "cpdino-vitb"      # built-in Cellpose name or a path to a weights file
+
+[data]
+preprocess = "raw"              # no CLAHE (dropped, mentor 5 Nov)
+normalize = "cellpose_default"  # per channel: 1st percentile -> 0, 99th -> 1, whole image, once
+
+[train]
+n_epochs = 100
+learning_rate = 1e-5
+lr_schedule = "cellpose"        # warm-up 10 epochs, constant, then halve every 5 epochs over the last 50
+weight_decay = 0.1              # AdamW
+batch_size = 1
+bsize = 384                     # training crop size (px)
+crops_per_image = 1             # crops drawn from each training image per epoch (v1: 1)
+min_train_masks = 0             # keep the control image (Cellpose default 5 would drop it)
+precision = "fp32"              # training precision (v1: bf16 model converted to FP32)
+
+[augment]
+engine = "cellpose"             # Cellpose random_rotate_and_resize: crop, rotation, scale, h-flip
+scale_range = 0.5               # scale drawn from 0.75 .. 1.25
+
+[val_loss]
+epochs = "cellpose"             # val loss at epoch 5 and every 10 epochs (as in v1; also keeps the RNG sequence identical)
