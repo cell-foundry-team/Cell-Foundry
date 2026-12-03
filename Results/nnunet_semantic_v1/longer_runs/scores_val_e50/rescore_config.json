@@ -1,0 +1,36 @@
+{
+  "args": {
+    "batch_dirs": "[PosixPath('/home/cellfoundry/cellfoundry_results/nnunet/scored_e50/predict/20261109-120837_val_nnunet-2d-raw-v1-e50-s0'), PosixPath('/home/cellfoundry/cellfoundry_results/nnunet/scored_e50/predict/20261109-125106_val_nnunet-2d-raw-v1-e50-s1'), PosixPath('/home/cellfoundry/cellfoundry_results/nnunet/scored_e50/predict/20261109-133335_val_nnunet-2d-raw-v1-e50-s2')]",
+    "group_dir": "/home/cellfoundry/Training_porcine_bf",
+    "out_root": "/home/cellfoundry/cellfoundry_results/nnunet/scored_e50/rescore_val",
+    "note": "",
+    "wandb": "False",
+    "wandb_project": "None",
+    "wandb_group": "zero-shot-porcine-bf",
+    "wandb_entity": "None"
+  },
+  "source_runs": [
+    "20261109-120837_val_nnunet-2d-raw-v1-e50-s0",
+    "20261109-125106_val_nnunet-2d-raw-v1-e50-s1",
+    "20261109-133335_val_nnunet-2d-raw-v1-e50-s2"
+  ],
+  "group": "Training_porcine_bf",
+  "iou_thresholds": [
+    0.5,
+    0.7,
+    0.75,
+    0.9
+  ],
+  "n_rows": 12,
+  "missing_gt": 0,
+  "versions": {
+    "python": "3.12.3",
+    "script": "score_masks_v2.py",
+    "cellpose": "4.2.1.1",
+    "torch": "2.14.1+cu126",
+    "repo_commit": "313ddc1",
+    "repo_branch": "pavin/training-day",
+    "scripts_uncommitted_changes": false
+  },
+  "created": "2026-11-09T13:33:42.201156"
+}
