@@ -13,6 +13,7 @@ Safety (the same rules as the earlier fine-tuning work):
   * the weights are loaded with every key checked (no silent fallback to a default Cellpose model);
   * the weights' SHA-256 are compared with SHA256SUMS.txt, the image list is fingerprinted;
   * no image may be in the split porcine_bf_v1 (its test images stay out of every export and retraining);
+  * with --annotated-dir, no image may have the same pixels as an annotated image, whatever its file name;
   * every run writes to a new --out folder; cached masks are reused only inside that folder.
 
 Run with the Cellpose environment (cellpose 4.2.1.1):
@@ -47,6 +48,9 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--images", required=True, help="folder with the unannotated *.png images (IMES data, keep it outside the repo)")
 ap.add_argument("--weights", required=True, help="folder with the three weight files and SHA256SUMS.txt (keep it outside the repo)")
 ap.add_argument("--split", default=str(REPO / "splits" / "porcine_bf_v1.json"))
+ap.add_argument("--annotated-dir", default=None,
+                help="folder with the annotated images (*_image.*); stops if an unannotated image has exactly the same pixels as one "
+                     "of them (a re-saved copy is caught, a cropped or rescaled one is not). Optional, but recommended.")
 ap.add_argument("--out", required=True, help="new folder for this run, OUTSIDE the repo (outputs contain IMES images)")
 ap.add_argument("--limit", type=int, default=None, help="only the first N images (quick test)")
 ap.add_argument("--top-n", type=int, default=100)
@@ -62,6 +66,8 @@ ap.add_argument("--no-caption", action="store_true", help="no id/model text in t
 a = ap.parse_args()
 
 OUT = Path(a.out)
+if OUT.resolve().is_relative_to(REPO):
+    raise SystemExit(f"{OUT} is inside the repo; the outputs contain IMES images. Use a folder outside the repo.")
 if OUT.exists() and any(OUT.iterdir()) and not (OUT / "masks").exists():
     raise SystemExit(f"{OUT} exists and is not an earlier run of this script; use a new folder.")
 for d in ("masks", "candidate_masks", "consensus_masks", "overlays", "thumbnails", "reports"):
@@ -76,6 +82,15 @@ def sha256(p):
     return h.hexdigest()
 
 
+def pixel_hash(path):
+    """SHA-256 of the decoded RGB pixels (and the shape): the same picture saved twice gives the same hash."""
+    try:
+        arr = np.array(Image.open(path).convert("RGB"))
+    except Exception as e:  # noqa: BLE001
+        raise SystemExit(f"cannot read {path} for the duplicate check: {type(e).__name__}: {e}")
+    return hashlib.sha256(arr.tobytes() + str(arr.shape).encode()).hexdigest()
+
+
 # ------------------------------------------------------------------ inputs and guards
 imgs = sorted(Path(a.images).glob("*.png"))
 if a.limit:
@@ -88,6 +103,17 @@ clash = [p.name for p in imgs if p.stem in split_names or p.stem.replace("_image
 if clash:
     raise SystemExit(f"images that are in split {split['name']} (never use them here): {clash[:5]}")
 print(f"{len(imgs)} images, none in split {split['name']} ({split['fingerprint']})", flush=True)
+if a.annotated_dir:
+    ann_files = sorted(p for p in Path(a.annotated_dir).glob("*_image.*") if p.suffix.lower() in (".png", ".tif", ".tiff", ".jpg", ".jpeg"))
+    if not ann_files:
+        raise SystemExit(f"no annotated images (*_image.png/.tif) found in {a.annotated_dir}; the duplicate check would check nothing")
+    ann_hash = {pixel_hash(p): p.name for p in ann_files}
+    dup = [f"{p.name} = {ann_hash[h]}" for p in imgs for h in [pixel_hash(p)] if h in ann_hash]
+    if dup:
+        raise SystemExit(f"images with the same pixels as an annotated image (never use them here): {dup[:5]}")
+    print(f"duplicate check: none of the {len(imgs)} images has the same pixels as one of the {len(ann_files)} annotated images", flush=True)
+else:
+    print("duplicate check against annotated images skipped (no --annotated-dir)", flush=True)
 
 sums = {}
 for line in open(Path(a.weights) / "SHA256SUMS.txt"):
