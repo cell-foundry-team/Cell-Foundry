@@ -6,7 +6,9 @@ experiment so numbers are comparable. Scoring uses `scripts/score_masks_v2.py`, 
 
 **Status: trained and scored on CAIRO (5 Nov 2026; V100, raw images, 1000 steps, 3 seeds).** Results, including the first run that
 collapsed because of the loss bug, are in `Results/dinocell_finetune_v1/`. A Mac (MPS) runs out of memory in the first forward pass, so training
-needs a CUDA GPU. `predict_dinocell_split.py` has not been used for those results (they were scored with the scripts in the results README).
+needs a CUDA GPU.
+`predict_dinocell_split.py` made the predictions for those results (default external mode, `--preprocess none`; the zero-shot
+comparison on val used `--native-pipeline`). `--niter` other than 250 has not been run.
 
 ## Folder contents
 

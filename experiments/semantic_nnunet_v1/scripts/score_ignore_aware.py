@@ -28,6 +28,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cpdino_vitb_finetune_v1" / "scripts"))
 from split_io import find_gt, load_labels  # noqa: E402
+from make_ignore_masks import is_control  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -66,7 +67,8 @@ def main(argv: list[str] | None = None) -> int:
             fat_pred = 100.0 * (pred & keep).sum() / n
             fat_gt_all = 100.0 * gt.mean()
             fat_pred_all = 100.0 * pred.mean()
-            rows.append({"label": label, "name": name, "ignore_pct": round(100.0 * ign.mean(), 2),
+            rows.append({"label": label, "name": name,
+                         "condition": "control" if is_control(name) else "differentiated", "ignore_pct": round(100.0 * ign.mean(), 2),
                          "fat_gt_all": round(fat_gt_all, 2), "fat_pred_all": round(fat_pred_all, 2),
                          "abs_err_all": round(abs(fat_pred_all - fat_gt_all), 2),
                          "fat_gt_kept": round(fat_gt, 2), "fat_pred_kept": round(fat_pred, 2),
@@ -77,10 +79,11 @@ def main(argv: list[str] | None = None) -> int:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    print(f"{'label':40s} {'n':>2s} {'|err| all':>10s} {'|err| ignore-aware':>19s}")
-    for label in sorted({r["label"] for r in rows}):
-        rs = [r for r in rows if r["label"] == label]
-        print(f"{label:40s} {len(rs):2d} {np.mean([r['abs_err_all'] for r in rs]):10.2f} "
+    print(f"{'label':40s} {'condition':15s} {'n':>2s} {'|err| all':>10s} {'|err| ignore-aware':>19s}")
+    # fat images and control images are never averaged together (as in score_masks_v2.py)
+    for label, condition in sorted({(r["label"], r["condition"]) for r in rows}, key=lambda x: (x[0], x[1] != "differentiated")):
+        rs = [r for r in rows if r["label"] == label and r["condition"] == condition]
+        print(f"{label:40s} {condition:15s} {len(rs):2d} {np.mean([r['abs_err_all'] for r in rs]):10.2f} "
               f"{np.mean([r['abs_err_kept'] for r in rs]):19.2f}")
     print(f"\nper-image rows -> {a.out}")
     return 0

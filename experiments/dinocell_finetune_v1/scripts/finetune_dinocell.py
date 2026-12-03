@@ -391,8 +391,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--group-dir", type=Path, required=True)
     p.add_argument("--out-root", type=Path, required=True)
     p.add_argument("--label", required=True, help="name of the fine-tuned model, e.g. dinocell-ft-raw-v1-s0")
-    p.add_argument("--weights", type=Path, default=Path.home() / "Documents" / "Cell Foundry" / "Cell-Foundry"
-                   / ".dinocell_models" / "DINOCell_demo_model.pt", help="base DINOCell checkpoint")
+    p.add_argument("--weights", type=Path, default=Path(__file__).resolve().parents[3] / ".dinocell_models" / "DINOCell_demo_model.pt",
+                   help="base DINOCell checkpoint (default: <repo>/.dinocell_models/)")
     p.add_argument("--preprocess", choices=sorted(PREPROCESS), default="none")
     p.add_argument("--steps", type=int, default=1000)
     p.add_argument("--amp-precision", choices=("bf16", "fp16", "fp32"), default="fp16")
@@ -413,11 +413,8 @@ def main(argv: list[str] | None = None) -> int:
     if torch.cuda.is_available():
         device = torch.device("cuda")
     elif torch.backends.mps.is_available():
-        # TEMPORARY, for a local sanity check only (no CUDA on this machine): MPS doesn't
-        # support autocast/GradScaler the same way CUDA does, so AMP is forced off (fp32) below
-        # and this path is meaningfully slower/different from the real CAIRO run. Remove this
-        # branch, or gate it behind an explicit --allow-mps flag, before this is used for anything
-        # beyond "does the code run at all".
+        # Code check only: MPS does not support autocast/GradScaler the way CUDA does, so AMP is
+        # forced off (fp32) below. Results from this path are not comparable with the CUDA runs.
         device = torch.device("mps")
         print("WARNING: no CUDA GPU found; falling back to MPS for a local sanity check only. "
               "This is NOT representative of the real (CAIRO/CUDA) run -- AMP is disabled.")

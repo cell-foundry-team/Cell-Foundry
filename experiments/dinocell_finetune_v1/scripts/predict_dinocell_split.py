@@ -36,7 +36,8 @@ Longer arrow reach (P4; mentor's 22 Oct follow-up): same weights, add --niter 50
 dinocell hard-codes, ~40 px). Use a new label such as dinocell-ft-raw-v1-s0-niter500. Prediction only,
 no retraining. Check overlays near touching cells: a longer reach can walk into a neighbour's centre.
 
-NOT YET RUN on a real model. --subset test needs --confirm-test (test is used once, at the end).
+Used on CAIRO on 5 Nov 2026 for the DINOCell val and test predictions (--preprocess none; --niter left at 250).
+--subset test needs --confirm-test (test is used once, at the end).
 
 Zero-shot base model, val:
     python predict_dinocell_split.py --split-file <repo>/splits/porcine_bf_v1.json --subset val \\

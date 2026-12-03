@@ -90,9 +90,9 @@ uv run python scripts/export_predictions.py --pred-dir "$work/pred_test_s0" \
 
 ## Open points
 
-- Not run yet: memory and time per epoch on the 8 GB laptop and on CAIRO are unknown (step 4's
-  1-epoch run answers this).
-- `uv sync` not run yet either: there is no `uv.lock` for this environment until someone runs it.
+- No `uv.lock` is committed for this environment, so the exact package versions of the CAIRO runs are not
+  recorded here (`pyproject.toml` pins the main ones).
+- Memory and time per epoch on the 8 GB laptop are unknown.
 - Preprocessing variants (`imes_clahe`, `grey_clahe`) need a separate dataset id each
   (e.g. `--dataset-id 502`), because the images themselves change.
 
