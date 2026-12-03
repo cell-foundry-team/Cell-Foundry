@@ -35,7 +35,19 @@ for F in $FOLDS; do
   for S in $SEEDS; do
     LABEL="cpsam-kf${F}-raw-s${S}"
     SPLIT="$SPLITS/porcine_bf_kfold4_fold${F}.json"
-    if ls "$OUT"/predict/*_test_"$LABEL" >/dev/null 2>&1; then
+    # predict_split.py writes "finished" into predict_config.json only after every mask is saved.
+    # Unfinished folders are moved out of predict/ so the scorer does not pick them up.
+    DONE=0
+    for D in "$OUT"/predict/*_test_"$LABEL"; do
+        [ -d "$D" ] || continue
+        if grep -q '"finished"' "$D/predict_config.json" 2>/dev/null; then
+            DONE=1
+        else
+            echo "== $LABEL: unfinished prediction moved to $OUT/predict_incomplete/"
+            mkdir -p "$OUT/predict_incomplete"; mv "$D" "$OUT/predict_incomplete/"
+        fi
+    done
+    if [ "$DONE" = 1 ]; then
         echo "== $LABEL: already predicted, skipping"; continue
     fi
     echo "== $(date +%H:%M:%S) train $LABEL"

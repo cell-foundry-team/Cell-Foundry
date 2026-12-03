@@ -47,6 +47,7 @@ def agg(rows: list[dict], key: str) -> tuple[float, float, int]:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--per-image", type=Path, required=True)
+    p.add_argument("--expect-images", type=int, default=28, help="images every seed must cover (default 28)")
     a = p.parse_args(argv)
 
     rows = []
@@ -58,6 +59,15 @@ def main(argv: list[str] | None = None) -> int:
                 rows.append(r)
     if not rows:
         raise SystemExit("no rows with a label like ...-kf<fold>-...-s<seed> in " + str(a.per_image))
+
+    # every seed must cover every image exactly once, otherwise the pooled means are wrong
+    for s in sorted({r["seed"] for r in rows}):
+        images = [r["image"] for r in rows if r["seed"] == s]
+        if len(set(images)) != len(images):
+            raise SystemExit(f"seed {s}: some images appear more than once (a fold scored twice?)")
+        if len(images) != a.expect_images:
+            raise SystemExit(f"seed {s}: {len(images)} images, expected {a.expect_images} "
+                             "(a fold or prediction is missing; for a partial run set --expect-images)")
 
     out = []
     seeds = sorted({r["seed"] for r in rows})
