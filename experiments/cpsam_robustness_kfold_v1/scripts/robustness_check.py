@@ -15,8 +15,9 @@ Photometric variants (brightness x factor, gamma) leave the geometry alone.
 Output (new folder, nothing is overwritten):
     <out-root>/robust/<YYYYmmdd-HHMMSS>_<subset>_<label>/
         masks/<label>-<variant>/<name>_<label>-<variant>_instances.tif   (shared format)
-        robustness_by_image.csv     image, variant, objects, fat_pct, delta_pp_vs_identity, dice_vs_identity
-        robustness_summary.csv      per variant: mean / max |delta| over images, mean Dice vs identity
+        robustness_by_image.csv     image, condition, variant, objects, fat_pct, delta_pp_vs_identity, dice_vs_identity
+        robustness_summary.csv      per condition and variant: mean / max |delta| over images, mean Dice vs identity
+                                    (fat images and control images are never averaged together)
         robust_config.json
 Then (optional) score everything against the ground truth:
     uv run --project <repo>/cellpose-env python <repo>/scripts/score_masks_v2.py \\
@@ -44,6 +45,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cpdino_vitb_finetune_v1" / "scripts"))
 from imes_preprocess import grey_clahe, imes_clahe  # noqa: E402
+from make_split import stratum_of  # noqa: E402
 from split_io import (  # noqa: E402
     SUBSETS, check_label, find_image, load_cellpose, load_split, save_mask, sha256_file,
 )
@@ -122,6 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     for i, name in enumerate(names, 1):
         raw = cpio.imread(str(images[name]))
         base_mask = None
+        condition = "control" if stratum_of(name) == "control" else "differentiated"
         for vname, (fwd, inv) in VARIANTS.items():
             img = PREPROCESS[a.preprocess](np.ascontiguousarray(fwd(raw)))
             masks = np.asarray(model.eval(img, batch_size=a.batch_size, diameter=a.diameter,
@@ -135,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
                 base_mask = masks
             save_mask(run_dir, f"{label}-{vname}", name, masks, raw.shape)
             fat, fat0 = 100 * (masks > 0).mean(), 100 * (base_mask > 0).mean()
-            rows.append({"image": name, "variant": vname, "objects": int(masks.max()),
+            rows.append({"image": name, "condition": condition, "variant": vname, "objects": int(masks.max()),
                          "fat_pct": round(fat, 3), "delta_pp_vs_identity": round(fat - fat0, 3),
                          "dice_vs_identity": round(dice(masks, base_mask), 4)})
         print(f"    [{i}/{len(names)}] {name}: " + ", ".join(
@@ -146,20 +149,22 @@ def main(argv: list[str] | None = None) -> int:
         w.writeheader()
         w.writerows(rows)
     summary = []
-    for vname in VARIANTS:
-        vr = [r for r in rows if r["variant"] == vname]
+    for condition, vname in [(c, v) for c in ("differentiated", "control") for v in VARIANTS]:
+        vr = [r for r in rows if r["condition"] == condition and r["variant"] == vname]
+        if not vr:
+            continue
         d = [abs(r["delta_pp_vs_identity"]) for r in vr]
         dc = [r["dice_vs_identity"] for r in vr if r["dice_vs_identity"] == r["dice_vs_identity"]]
-        summary.append({"variant": vname, "n_images": len(vr), "mean_abs_delta_pp": round(float(np.mean(d)), 3),
+        summary.append({"condition": condition, "variant": vname, "n_images": len(vr), "mean_abs_delta_pp": round(float(np.mean(d)), 3),
                         "max_abs_delta_pp": round(float(np.max(d)), 3),
                         "mean_dice_vs_identity": round(float(np.mean(dc)), 4) if dc else ""})
     with open(run_dir / "robustness_summary.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(summary[0]))
         w.writeheader()
         w.writerows(summary)
-    print(f"\n{'variant':<12} {'mean |delta| pp':>16} {'max |delta| pp':>15} {'Dice vs identity':>17}")
+    print(f"\n{'condition':<15} {'n':>2} {'variant':<12} {'mean |delta| pp':>16} {'max |delta| pp':>15} {'Dice vs identity':>17}")
     for s in summary:
-        print(f"{s['variant']:<12} {s['mean_abs_delta_pp']:>16} {s['max_abs_delta_pp']:>15} {s['mean_dice_vs_identity']:>17}")
+        print(f"{s['condition']:<15} {s['n_images']:>2} {s['variant']:<12} {s['mean_abs_delta_pp']:>16} {s['max_abs_delta_pp']:>15} {s['mean_dice_vs_identity']:>17}")
     print(f"\n-> {run_dir}")
     return 0
 

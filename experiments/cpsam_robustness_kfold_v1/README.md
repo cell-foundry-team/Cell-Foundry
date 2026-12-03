@@ -3,14 +3,18 @@
 Two small experiments on the cpsam fine-tune (settings locked on 4 Nov: raw images, 100 epochs,
 Cellpose defaults). Nothing here chooses a model or a setting.
 
-**Status: written and unit-tested on fake data (fold files, undo of flips/rotation, pooling).
-Not run on a model yet.**
+**Status: run on CAIRO.** Score tables are not committed to this branch.
+- Robustness (validation, seed-0 model, 3 fat images): flips and rotation moved the fat % by 0.1 to 0.4 pp on average;
+  a 20 % brighter image moved it by 2.0 pp on average (0.64, 1.95, 3.50). The control image moved by 0.04 pp or less.
+  The first printed summary averaged all 4 images and showed 1.5 pp; the script now reports fat and control images separately.
+- 4-fold (3 seeds, December 2026): |fat % error| 2.32 pp over the 25 fat images (per seed 2.34, 2.30, 2.33).
 
 ## 1. Robustness check (`scripts/robustness_check.py`)
 Question: does the fat % change if the same image is flipped, rotated, brighter or darker?
 Variants: identity, hflip, vflip, rot90, bright_0.8, bright_1.2, gamma_0.8, gamma_1.2. Geometric variants
 are undone on the predicted mask so it lines up with the ground truth again.
 Output: fat %, change vs the identity run (in pp) and Dice vs the identity mask, per image and per variant.
+The summary keeps fat images and control images apart.
 
 What it does not do: it does not add images. Variants of one image are not independent samples, so the
 noise of a 6-image test stays the same. It measures stability of one model, nothing else.
@@ -33,7 +37,7 @@ porcine_bf_v1; with 3 control images, one fold has no control.
 Limits: the 28 images include the 6 test images already used, so this is a new experiment, reported separately.
 It gives a score on all 28 images instead of 6, but no new images.
 
-Cost (estimate from the measured 5.7 s per epoch when the GPU is free): about 11 min per fold-seed.
+Cost: about 11 min per fold-seed on a free V100.
 4 folds x 1 seed = about 45 min; 4 folds x 3 seeds = about 2.3 h.
 
 ```bash
