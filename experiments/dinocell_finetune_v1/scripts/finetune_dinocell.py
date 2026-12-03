@@ -11,9 +11,10 @@ Dice.
 
 Changed from the notebook, on purpose:
   * Split comes from a shared split JSON (split_io.load_split), not the notebook's own internal
-    80/20 shuffle. Train only on splits.train; splits.val is used only to print progress; the
-    notebook's own 12-fixed-patches validation is kept (see "Validation" below) rather than
-    switched to whole-image scoring, which run_dinocell_batch.py already does separately.
+    80/20 shuffle. Train only on splits.train; splits.val is used to print progress and to pick
+    the exported checkpoint (best validation Dice), so val scores of that checkpoint are not
+    independent of it. The notebook's own 12-fixed-patches validation is kept rather than
+    switched to whole-image scoring, which predict_dinocell_split.py + score_masks_v2.py do separately.
   * Preprocessing is a swappable --preprocess argument (none / imes_clahe / grey_clahe), the same
     PREPROCESS dict pattern as finetune_cpdino.py, instead of CLAHE being hard-coded inside
     prepare_pair() the way the notebook has it. imes_clahe and grey_clahe are IMPORTED from
@@ -25,9 +26,10 @@ Changed from the notebook, on purpose:
 
 MUST run in the repo's MAIN environment (dinocell==0.74), NOT cellpose-env (cellpose==4.2.1.1
 breaks dinocell's flow-target generation). See cellpose-env/README.md for why the two can't be
-installed together. To score a trained checkpoint afterwards, use run_dinocell_batch.py's
---weights flag with the merged .pt this script writes (scoring runs fine in either environment
-once the mask is a plain .tif file).
+installed together. To score a trained checkpoint afterwards, predict with
+predict_dinocell_split.py (same --preprocess as in training), then run scripts/score_masks_v2.py
+(that runs in cellpose-env). Do NOT use run_dinocell_batch.py for a fine-tuned model: DINOCell's
+own pipeline applies grey + per-crop CLAHE, so the input would differ from training (see README.md).
 
 Status: run on CAIRO on 5 Nov 2026 (raw images, 1000 steps, seeds 0, 1, 2); scores are in
 Results/dinocell_finetune_v1/. The first run collapsed because of a loss bug (fixed, see the note above
