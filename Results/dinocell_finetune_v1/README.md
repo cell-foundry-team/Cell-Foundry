@@ -1,8 +1,8 @@
 # DINOCell fine-tuning on porcine brightfield, split `porcine_bf_v1`
 
 Run on CAIRO on 5 Nov 2026, raw images, 1000 steps, best-validation-Dice checkpoint, seeds 0, 1, 2, LoRA, base weights
-`DINOCell_demo_model.pt` (Hugging Face KadenStillwagon/DINOCell). The scripts are on branch `pavin/training-day`
-(`experiments/dinocell_finetune_v1/`), not yet on main. Weights, masks and images are not committed.
+`DINOCell_demo_model.pt` (Hugging Face KadenStillwagon/DINOCell). The scripts are in
+`experiments/dinocell_finetune_v1/`. Weights, masks and images are not committed.
 
 ## A bug in the first run, and the fix
 The first run (`*_BUGGY_loss`) collapsed: the model marked every pixel as fat (validation precision 0.18, recall 1.0, Dice 0.29,
