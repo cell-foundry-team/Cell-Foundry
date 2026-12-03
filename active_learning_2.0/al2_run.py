@@ -148,6 +148,31 @@ for label, (wp, _) in weights.items():
                 c.unlink()
             return False
 
+    # The cache must belong to exactly these weights and settings; otherwise stop (never reuse old masks silently).
+    meta_now = dict(label=label, weights_sha256=weights[label][1], preprocess=MODELS[label][1],
+                    flow_threshold=a.flow_threshold, cellprob_threshold=a.cellprob_threshold)
+    meta_file = OUT / "masks" / label / "cache_meta.json"
+    has_cache = any((OUT / "masks" / label).glob("*.npz"))
+    if meta_file.exists():
+        meta_old = json.loads(meta_file.read_text())
+    elif has_cache:  # run made before cache_meta.json existed: take the values from its summary.json
+        try:
+            sj = json.loads((OUT / "reports" / "summary.json").read_text())
+            m = sj["models"][SHORT[label]]
+            meta_old = dict(label=m["label"], weights_sha256=m["weights_sha256"], preprocess=m["preprocess"],
+                            flow_threshold=sj["settings"]["flow_threshold"],
+                            cellprob_threshold=sj["settings"]["cellprob_threshold"])
+        except Exception:  # noqa: BLE001
+            raise SystemExit(f"{OUT / 'masks' / label} has cached masks but no cache_meta.json or readable summary.json; "
+                             "cannot tell which weights made them. Use a new --out folder.")
+    else:
+        meta_old = None
+    if meta_old is not None and meta_old != meta_now:
+        diff = {k: (meta_old.get(k), meta_now[k]) for k in meta_now if meta_old.get(k) != meta_now[k]}
+        raise SystemExit(f"[{label}] cached masks were made with different weights or settings (old, new): {diff}. "
+                         "Use a new --out folder, or delete this model's masks folder to recompute it.")
+    meta_file.write_text(json.dumps(meta_now, indent=1))
+
     todo = [p for p in imgs if not cache_ok(OUT / "masks" / label / f"{p.stem}_{label}.npz")]
     model = load_cellpose(wp) if todo else None
     pre = PREPROCESS[MODELS[label][1]]
