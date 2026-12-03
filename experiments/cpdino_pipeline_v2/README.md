@@ -43,6 +43,9 @@ Unchanged from v1: split, `predict_split.py` (prediction: flow 0.4, cellprob 0.0
    epochs 1–10 differ by ≤ 0.00002 (GPU rounding).
 3. **Pass criterion**, fixed before any v2 result, differentiated check images:
    3-seed mean |fat % error| within ±0.2 pp of v1, every seed within ±0.3 pp, mean Dice within ±0.005.
+   This is a **reproduction tolerance** (v2 = v1 for the same seed, i.e. the same random draws), not the
+   decision rule for later stages below. The only expected difference is GPU rounding, which is far smaller
+   than the spread between seeds (v1: 1.33–1.66 pp).
 
 ## Result (check images; v1 and v2 scored in the same scorer run)
 
@@ -58,7 +61,7 @@ Scorer output: `results/stage0/summary.csv`, `results/stage0/per_image.csv`.
 
 v2 Stage 0 is the baseline for all later variants.
 
-## Next stages (one change at a time, decided on the check images only)
+## Next stages (one change at a time, accepted only by the decision rule below)
 
 1. Prediction settings only (no training): cellprob / flow threshold, test-time flips, tile overlap, small-object filter.
 2. Sampling: crops per epoch, crop size, oversampling hard images.
@@ -67,9 +70,32 @@ v2 Stage 0 is the baseline for all later variants.
 5. Optimisation: epochs, LR schedule, batch size, frozen backbone, bf16 training.
 6. Combine accepted changes → 3 seeds → test once → 5-fold among final candidates.
 
-Decision rule for every variant (vs the baseline, seeds 0–2, paired): mean |fat % error| on the
-differentiated check images better by ≥ 0.2 pp and better in 3 of 3 seeds; control not worse by > 0.2 pp;
-mean Dice and F1@0.7 not worse.
+## Decision rule (step 1 fixed 2 Dec, step 2 added 3 Dec 2026; both before any variant result)
+
+A variant is accepted only if it passes **both** steps against the current baseline. Otherwise the simpler
+setting is kept.
+
+**Step 1: screen on the check images** (seeds 0–2): mean |fat % error| on the differentiated check images
+better by ≥ 0.2 pp and better in 3 of 3 seeds; control (Negativ_2) not worse by > 0.2 pp; mean Dice and
+F1@0.7 not worse. 0.2 pp ≈ one seed SD of v1 (0.17 pp). Seeds are only paired (same random draws) when the
+variant does not change the random-number use, e.g. prediction-only settings; after an augmentation change
+the seeds no longer cancel training noise, which is one reason for step 2.
+
+**Step 2: confirm on a 4-fold** (only variants that passed step 1):
+- Folds: 4 folds over the **22 non-test images** of `porcine_bf_v1` (train + check), whole images, stratified
+  like `porcine_bf_v1`. The 6 test images are **never** part of any fold (not in train, val or test); they stay
+  closed until the final model. The fold script and fold files are added before any k-fold run.
+- Baseline: the current baseline settings trained once per fold (seed 0). Prediction-only variants (Stage 1)
+  are run on these same fold models, without extra training.
+- Accept if: pooled mean |fat % error| over all held-out differentiated images ≥ 0.2 pp better than the
+  k-fold baseline; better in at least 3 of 4 folds (fold mean |fat % error|); control |fat % error| (pooled
+  over the held-out controls) not worse by > 0.2 pp; pooled mean Dice and F1@0.7 not worse.
+- k-fold numbers are compared only with k-fold numbers (each fold trains on fewer than 18 images), never with
+  the check-image numbers.
+
+Why two steps: with only 3 differentiated check images, no threshold can tell a gain that only fits these 3
+images from a general one; a higher threshold would mainly reject real gains. The screen keeps the cost low,
+the k-fold confirms on 22 images.
 
 ## Run (PowerShell, from this folder)
 
@@ -102,7 +128,7 @@ uv run --project "<repo>\cellpose-env" python check_stage0.py --summary "<rescor
 |---|---|
 | `configs/stage0_v1_repro.toml` | All v1 training settings, written out |
 | `v2_config.py` | Reads a config; stops on settings that are not implemented |
-| `v2_loop.py` | Data preparation, LR schedule, training loop |
+| `v2_loop.py` | Data preparation, LR schedule, training loop; stops on import unless Cellpose is exactly 4.2.1.1 (it uses Cellpose's private `_process_train_test` and `_loss_fn_seg`) |
 | `train_v2.py` | Trains one model (one seed); writes `train_config.json`, `losses.csv`, `train.log`, weights |
 | `check_stage0.py` | Stage 0 pass/fail from one scorer `summary.csv` holding v1 raw and v2 |
 | `tests/test_equivalence_cpu.py` | v1 `train_seg` vs v2 loop on the CPU: must be identical |

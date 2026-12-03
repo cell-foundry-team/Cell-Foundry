@@ -21,9 +21,35 @@ Random numbers (must stay in this order for an exact match with v1):
 from __future__ import annotations
 
 import time
+from importlib.metadata import PackageNotFoundError, version as package_version
 
 import numpy as np
 import torch
+
+REQUIRED_CELLPOSE = "4.2.1.1"   # the private functions above were checked in this version only
+
+
+def check_cellpose_version(required: str = REQUIRED_CELLPOSE) -> str:
+    """Stop unless the installed Cellpose is exactly `required`.
+
+    This loop calls Cellpose's PRIVATE functions (_process_train_test, _loss_fn_seg). Private means
+    they can change or disappear in any release without notice, and the Stage 0 equivalence was
+    proven for 4.2.1.1 only. A plain `assert` is not used because `python -O` skips asserts.
+    """
+    try:
+        installed = package_version("cellpose")
+    except PackageNotFoundError:
+        raise RuntimeError("Cellpose is not installed in this environment; pipeline v2 needs "
+                           f"cellpose=={required} (use the cellpose-env environment).") from None
+    if installed != required:
+        raise RuntimeError(f"Pipeline v2 needs cellpose=={required}, but {installed} is installed. "
+                           "v2_loop.py uses Cellpose's private _process_train_test and _loss_fn_seg, "
+                           "which were only checked in that version. Use the cellpose-env environment, "
+                           "or re-run the Stage 0 equivalence test before changing the version.")
+    return installed
+
+
+check_cellpose_version()   # runs on import, so train_v2.py and the equivalence test are both covered
 
 SEED_STRIDE = 100_000      # same as v1: runs with different seeds never share an epoch seed
 VAL_SEED = 42              # Cellpose's fixed seed for the val-loss crops
