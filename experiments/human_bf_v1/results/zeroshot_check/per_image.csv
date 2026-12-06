@@ -1,0 +1,7 @@
+model,image,fat_pct_true,fat_pct_pred,fat_pct_error,fat_pct_abs_error,fg_dice,n_true,n_pred,TP50,FP50,FN50,F1_50,seconds
+cpdino-vitb,CLD-AIM-04 HUMAN 10x Training Positiv_15,44.417,10.036,-34.38,34.38,0.3559,316,2462,19,2443,297,0.0137,4.4
+cpdino-vitb,CLD-AIM-04 HUMAN 10x Training Positiv_18,40.398,10.636,-29.761,29.761,0.406,272,2134,15,2119,257,0.0125,4.4
+cpdino-vitb,CLD-AIM-04 HUMAN 10x Training Positiv_3,44.635,27.155,-17.479,17.479,0.7155,270,315,113,202,157,0.3863,4.6
+cpsam,CLD-AIM-04 HUMAN 10x Training Positiv_15,44.417,18.059,-26.358,26.358,0.5323,316,7081,6,7075,310,0.0016,15.2
+cpsam,CLD-AIM-04 HUMAN 10x Training Positiv_18,40.398,18.015,-22.382,22.382,0.5681,272,7572,0,7572,272,0.0,15.0
+cpsam,CLD-AIM-04 HUMAN 10x Training Positiv_3,44.635,23.74,-20.895,20.895,0.6445,270,6801,13,6788,257,0.0037,15.6

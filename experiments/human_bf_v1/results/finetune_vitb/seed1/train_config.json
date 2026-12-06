@@ -1,0 +1,72 @@
+{
+  "args": {
+    "split_file": "<local>/local-only/human_runs/2026-12-06_finetune_vitb_human_bf/split_human_bf_v1_seed42.json",
+    "group_dir": "data/Training_human_bf",
+    "out_root": "<local>/local-only/human_runs/2026-12-06_finetune_vitb_human_bf",
+    "seed": "1",
+    "label": "None",
+    "n_epochs": "100",
+    "learning_rate": "1e-05",
+    "weight_decay": "0.1",
+    "no_wandb": "False"
+  },
+  "label": "cpdino-vitb-ft-raw-human-v1-s1",
+  "split": {
+    "name": "human_bf_v1",
+    "fingerprint": "dc45da08f4f0",
+    "seed": 42
+  },
+  "train_images": [
+    "CLD-AIM-04 HUMAN 10x Training Positiv_1",
+    "CLD-AIM-04 HUMAN 10x Training Positiv_10",
+    "CLD-AIM-04 HUMAN 10x Training Positiv_12",
+    "CLD-AIM-04 HUMAN 10x Training Positiv_13",
+    "CLD-AIM-04 HUMAN 10x Training Positiv_2",
+    "CLD-AIM-04 HUMAN 10x Training Positiv_4",
+    "CLD-AIM-04 HUMAN 10x Training Positiv_6",
+    "CLD-AIM-04 HUMAN 10x Training Positiv_7",
+    "CLD-AIM-04 HUMAN 10x Training Positiv_9"
+  ],
+  "val_images": [
+    "CLD-AIM-04 HUMAN 10x Training Positiv_15",
+    "CLD-AIM-04 HUMAN 10x Training Positiv_18",
+    "CLD-AIM-04 HUMAN 10x Training Positiv_3"
+  ],
+  "train_cells": {
+    "CLD-AIM-04 HUMAN 10x Training Positiv_1": 234,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_10": 292,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_12": 296,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_13": 251,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_2": 244,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_4": 355,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_6": 370,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_7": 338,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_9": 338
+  },
+  "val_cells": {
+    "CLD-AIM-04 HUMAN 10x Training Positiv_15": 316,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_18": 272,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_3": 270
+  },
+  "base_weights_sha256": "3ed4c06a3963ab13ff377d4e2957174aaaf637434eb031ae9931fcbfaf9a217f",
+  "backbone": "dino_vitb",
+  "bsize_used": 384,
+  "device": "mps (Apple M4 Pro)",
+  "versions": {
+    "python": "3.12.14",
+    "cellpose": "4.2.1.1",
+    "torch": "2.14.1",
+    "opencv": "5.0.0",
+    "cuda": null,
+    "gpu": null
+  },
+  "test_used": false,
+  "same_as_v1": "raw input, train_seg, AdamW lr 1e-5 wd 0.1, 100 epochs, batch 1, bsize 384, seed shift 100000*seed",
+  "started": "2026-12-06T21:30:02",
+  "weights_file": "<local>/local-only/human_runs/2026-12-06_finetune_vitb_human_bf/20261206-213001_cpdino-vitb-ft-raw-human-v1-s1/models/cpdino-vitb-ft-raw-human-v1-s1",
+  "weights_sha256": "2590db8de0c3977b18b2fd1c81ee204512f7e85c404d59c914b0fe040820987b",
+  "train_seconds": 691.7,
+  "seconds_per_epoch": 6.92,
+  "peak_rss_gb": 2.07,
+  "finished": "2026-12-06T21:41:51"
+}

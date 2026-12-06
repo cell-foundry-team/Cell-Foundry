@@ -1,0 +1,4 @@
+seed,fat_pct_abs_error_mean,fat_pct_error_mean,fg_dice_mean,F1@0.5_mean,n_pred_mean,train_minutes,final_train_loss
+0,10.5167,-10.5167,0.7934,0.5844,238.0,11.1,1.223
+1,9.6683,-9.6683,0.8036,0.5751,243.0,11.5,1.3841
+2,10.6483,-10.6483,0.7932,0.5721,241.3333,11.6,1.8074
