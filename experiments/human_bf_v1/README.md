@@ -111,6 +111,35 @@ image (−20.1 pp; default −33.3 pp). If the rule were applied it would pass, 
 results needs an untouched check, and no untouched human image is left.
 Files: `results/kfold5_fixed_cp0_flow0.6/` (`summary.json`, `heldout_per_image.csv`). W&B run tagged `post-hoc` (numbers only).
 
+### Prediction-option batch (5-fold models, no retraining)
+
+`kfold_predict_options.py`: 13 options fixed in the file before the run. Per fold the option is picked on the 3 check images
+only (rule: among options whose check F1@0.5 is at most 0.02 below the default's, lowest |fat error|); the 3 held-out images
+are then scored with the default and with the picked option. Not post-hoc.
+
+| Pooled, 15 held-out images | Default | Picked option |
+|---|---|---|
+| Mean abs. fat-share error | 11.69 pp | **3.60 pp** (signed −2.2) |
+| Mean Dice | 0.781 | 0.872 |
+| Mean F1 at IoU 0.5 | 0.575 | 0.582 |
+| Cells predicted per image (annotated 308) | 210 | 280 |
+
+Picked: `niter 2000` + flow 0.6 in folds 0, 1, 2, 4 and `bsize 512` + flow 0.6 in fold 3; better than the default in 5 of 5 folds.
+
+| Option (mean of the check images) | Fat error, flow 0.4 | Fat error, flow 0.6 | F1@0.5, flow 0.4 / 0.6 |
+|---|---|---|---|
+| nothing changed | 11.75 pp | 4.16 pp | 0.581 / 0.584 |
+| niter 2000 | 11.12 pp | 3.27 pp | 0.578 / 0.587 |
+| bsize 512 | 11.69 pp | 3.85 pp | 0.570 / 0.581 |
+| min_size 500 | 11.80 pp | 4.26 pp | 0.581 / 0.590 |
+| diameter 50 | 12.70 pp | 4.33 pp | 0.504 / 0.531 |
+| cellprob −1 / −2 / −3 alone | 10.68 / 11.82 / 13.98 pp | not tried | 0.564 / 0.517 / 0.468 |
+
+Reading: the flow threshold is the lever that matters; cell probability alone does not recover the area (worse at −2, −3);
+diameter 50 hurts F1; `niter 2000` gives a small gain (about 0.9 pp, near noise with one seed). One setting gives both
+fat share and cell count, so the "area from relaxed, count from strict" hybrid is not needed. Still one seed per fold and no
+untouched images. Files: `results/kfold5_predict_options/`. W&B run `82845y3z` (numbers only).
+
 ## What this does not show
 
 - Only 3 check images, one split. No comparison with a pig-trained model applied to human images.
@@ -123,6 +152,7 @@ Files: `results/kfold5_fixed_cp0_flow0.6/` (`summary.json`, `heldout_per_image.c
 |---|---|
 | `make_human_split.py` | Makes the split (prints by default; `--write` never overwrites) |
 | `make_human_kfold.py`, `run_kfold.sh`, `kfold_eval.py` | The 5-fold (see above) |
+| `kfold_predict_options.py` | Tries 13 prediction options on the 5-fold models, picks on the check images, scores the held-out images |
 | `kfold_fixed_setting.py` | Scores the 5-fold held-out images with one fixed setting (post-hoc follow-up) |
 | `finetune_human.py` | Fine-tunes cpdino-vitb on the train images on a Mac (v1's script needs CUDA and is unchanged), scores the check images, logs numbers to W&B |
 | `results/` | Scores from the runs above; paths in the configs are shortened to `<local>/` |
