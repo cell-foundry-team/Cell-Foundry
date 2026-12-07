@@ -10,7 +10,7 @@ After training the saved weights are re-loaded (every key checked) and used to p
 images. Scores use the same definitions as the zero-shot run on these images:
 fat share = share of the image covered by cells, error = predicted - annotated, in percentage
 points; foreground Dice; F1 at IoU 0.5 (cellpose.metrics.average_precision).
-The TEST images are never read.
+The TEST images are never read (except with --score-test, which only k-fold files allow).
 
 Outputs (in --out-root/<timestamp>_<label>/):
     models/<label>          fine-tuned weights
@@ -79,6 +79,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--learning-rate", type=float, default=1e-5)
     p.add_argument("--weight-decay", type=float, default=0.1)
     p.add_argument("--no-wandb", action="store_true")
+    p.add_argument("--score-test", action="store_true",
+                   help="also score the held-out images (only for k-fold files, name contains 'kfold'); "
+                        "never for human_bf_v1, whose test images stay closed")
     a = p.parse_args(argv)
 
     import torch
@@ -91,6 +94,8 @@ def main(argv: list[str] | None = None) -> int:
     if split["group_dir_name"] != a.group_dir.name:
         raise SystemExit(f"Split was made for '{split['group_dir_name']}', not '{a.group_dir.name}'.")
     train_names, val_names = split["splits"]["train"], split["splits"]["val"]
+    if a.score_test and "kfold" not in split["name"]:
+        raise SystemExit(f"--score-test is only allowed for k-fold splits, not '{split['name']}'.")
     random.seed(a.seed)
     torch.manual_seed(a.seed)
 
@@ -144,6 +149,15 @@ def main(argv: list[str] | None = None) -> int:
                "F1@0.5_mean": float(np.mean([r["F1_50"] for r in rows])),
                "n_pred_mean": float(np.mean([r["n_pred"] for r in rows])),
                "train_minutes": round(seconds / 60, 1), "final_train_loss": float(train_losses[-1])}
+    if a.score_test:       # held-out images of this fold, scored once with the v1 prediction settings
+        test_names = split["splits"]["test"]
+        trows = [score_image(tuned, a.group_dir, n) for n in test_names]
+        with (run_dir / "per_image_test.csv").open("w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(trows[0])); w.writeheader(); w.writerows(trows)
+        summary.update({"heldout_" + k: float(np.mean([r[c] for r in trows])) for k, c in
+                        (("fat_pct_abs_error_mean", "fat_pct_abs_error"), ("fat_pct_error_mean", "fat_pct_error"),
+                         ("fg_dice_mean", "fg_dice"), ("F1@0.5_mean", "F1_50"))})
+        config["test_used"] = f"held-out images of {split['name']} (k-fold)"
     config.update(weights_file=str(weights_path), weights_sha256=sha256_file(weights_path),
                   train_seconds=round(seconds, 1), seconds_per_epoch=round(seconds / a.n_epochs, 2),
                   peak_rss_gb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**30, 2),
@@ -159,7 +173,11 @@ def main(argv: list[str] | None = None) -> int:
         for r in rows:
             wandb.log({f"check/{r['image'].split('Training ')[-1]}/fat_pct_error": r["fat_pct_error"]})
         for k, v in summary.items():
-            run.summary[f"check/{k}" if k != "train_minutes" else k] = v
+            if k.startswith("heldout_"):
+                run.summary[k.replace("heldout_", "heldout/")] = v
+        for k, v in summary.items():
+            if not k.startswith("heldout_"):
+                run.summary[f"check/{k}" if k != "train_minutes" else k] = v
         wandb.log({"per_image_table": wandb.Table(columns=list(rows[0]), data=[list(r.values()) for r in rows])})
         summary["wandb_url"] = run.url
         run.finish()
