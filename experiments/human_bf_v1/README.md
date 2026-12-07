@@ -93,6 +93,24 @@ Files: `results/kfold5_eval/` (`folds.csv`, `heldout_per_image.csv`, `summary.js
 Limits: one seed per fold (seed spread not measured), 3 held-out images per fold, the settings grid is coarse, and the
 rule is not agreed by the team.
 
+### Follow-up (post-hoc): one fixed setting, cellprob 0 / flow 0.6
+
+Asked after the 5-fold result was known, so it is **not** a pre-set test and not checked by the decision rule above.
+Same five fold models, same 15 held-out images, one setting for all folds (`kfold_fixed_setting.py`).
+
+| Pooled, 15 held-out images | Default (0 / 0.4) | Fixed 0 / 0.6 | Tuned per fold |
+|---|---|---|---|
+| Mean abs. fat-share error | 11.69 pp | 4.32 pp (signed −4.0) | 3.24 pp |
+| Mean Dice | 0.781 | 0.858 | 0.874 |
+| Mean F1 at IoU 0.5 | 0.575 | 0.577 | 0.548 |
+| Cells predicted per image (annotated 308) | 210 | 287 | not computed |
+
+Better than the default in 5 of 5 folds. F1 is unchanged, and the cell count is close to the annotated one, so it avoids the
+over-splitting of the per-fold tuned setting. It still under-estimates fat by about 4 pp, and Positiv 11 stays the worst
+image (−20.1 pp; default −33.3 pp). If the rule were applied it would pass, but a setting named after seeing the held-out
+results needs an untouched check, and no untouched human image is left.
+Files: `results/kfold5_fixed_cp0_flow0.6/` (`summary.json`, `heldout_per_image.csv`). W&B run tagged `post-hoc` (numbers only).
+
 ## What this does not show
 
 - Only 3 check images, one split. No comparison with a pig-trained model applied to human images.
@@ -104,7 +122,8 @@ rule is not agreed by the team.
 | File | What it does |
 |---|---|
 | `make_human_split.py` | Makes the split (prints by default; `--write` never overwrites) |
-| `make_human_kfold.py`, `run_kfold.sh`, `kfold_eval.py` | The planned 5-fold (see above) |
+| `make_human_kfold.py`, `run_kfold.sh`, `kfold_eval.py` | The 5-fold (see above) |
+| `kfold_fixed_setting.py` | Scores the 5-fold held-out images with one fixed setting (post-hoc follow-up) |
 | `finetune_human.py` | Fine-tunes cpdino-vitb on the train images on a Mac (v1's script needs CUDA and is unchanged), scores the check images, logs numbers to W&B |
 | `results/` | Scores from the runs above; paths in the configs are shortened to `<local>/` |
 
