@@ -200,6 +200,21 @@ same few images every time: Positiv 11 (55.4 % predicted on average vs 73.3 % an
 **Conclusion: seed noise is about 0.2 pp; a seed ensemble does not help.** Files: `results/kfold5_seed_average/`.
 W&B: a run named `*_human_bf_kfold_seed_average` (numbers only).
 
+### Unlabelled human images: do the five fold models agree? (check, not a score)
+
+`unlabelled_consistency.py` runs the five 5-fold models (seed 0; cellprob 0, flow 0.6, niter 2000) on the 36 unlabelled
+`human_bf_images_only` images. There are no labels, so this gives no error, only agreement between models.
+
+| 36 unlabelled images | Result |
+|---|---|
+| Predicted fat share, mean (range) | 44.5 % (31.8 to 56.0 %) |
+| Disagreement between the 5 models (SD): mean / max | 0.75 / 1.66 pp |
+| Images with SD above 3 pp | 0 |
+
+The models give stable answers, and the mean is close to the labelled images (about 46 %). Agreement is not accuracy: the models
+share the same systematic mistakes (fattest labelled images underestimated), and nothing here is predicted above 56 %, so it
+says nothing about very fat images. Files: `results/unlabelled_consistency/`. W&B: run `2026-12-07_human_bf_unlabelled_consistency` (numbers only).
+
 ## What this does not show
 
 - Only 3 check images, one split. No comparison with a pig-trained model applied to human images.
@@ -215,6 +230,7 @@ W&B: a run named `*_human_bf_kfold_seed_average` (numbers only).
 | `run_kfold_coloraug.sh` | The 5-fold with colour-jitter augmentation (negative result, see above) |
 | `kfold_foreground_bias.py` | Foreground-map fat share and bias correction on the 5-fold models (negative result) |
 | `run_kfold_seeds.sh`, `kfold_seed_average.py` | Seeds 1 and 2 for every fold and the seed average (negative result) |
+| `unlabelled_consistency.py` | Agreement of the five fold models on the 36 unlabelled images (check, no labels) |
 | `kfold_predict_options.py` | Tries 13 prediction options on the 5-fold models, picks on the check images, scores the held-out images |
 | `kfold_fixed_setting.py` | Scores the 5-fold held-out images with one fixed setting (post-hoc follow-up) |
 | `finetune_human.py` | Fine-tunes cpdino-vitb on the train images on a Mac (v1's script needs CUDA and is unchanged), scores the check images, logs numbers to W&B |
