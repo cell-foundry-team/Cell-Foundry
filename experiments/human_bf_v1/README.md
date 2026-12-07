@@ -160,6 +160,29 @@ Positiv 11 stays the worst image (17.7 pp vs 16.8 pp). The picked option was `ni
 before). **Conclusion: no clear benefit; image-to-image colour differences are not what limits the model.** The code stays as
 an off-by-default option. Files: `results/kfold5_coloraug/`. W&B: options run `h67p6n3t`, fold runs tagged `coloraug` (numbers only).
 
+### Foreground map and bias correction (negative result)
+
+`kfold_foreground_bias.py`, set up before any result, same five fold models, no retraining.
+**A (foreground map):** fat share = share of pixels with cellprob > t, skipping the split into cells and the flow filter;
+t picked per fold on the check images from {-3, -2, -1.5, -1, -0.5, 0, 0.5, 1, 2}.
+**B (bias correction):** subtract the mean signed error of the OTHER folds' held-out images (12 images).
+Reference: instances with flow 0.6, niter 2000, cellprob 0 (same setting in all folds).
+Rule: better only if pooled |error| is at least 0.5 pp lower and lower in at least 4 of 5 folds.
+
+| Pooled, 15 held-out images | Mean abs. error | Signed | Median | Worst image | Rule |
+|---|---|---|---|---|---|
+| Reference (instances) | 3.22 pp | -1.80 | 1.97 | 16.8 | |
+| Instances + bias correction | 3.21 pp | 0.00 | 1.98 | 15.9 | not better |
+| A foreground map | 3.31 pp | +0.12 | 2.57 | 10.4 | not better |
+| A + bias correction | 3.76 pp | 0.00 | 2.65 | 11.1 | not better |
+
+Bias correction removes the average offset but not the error (the error is a few images off in different directions).
+The foreground map trades a better worst case (Positiv 11: 62.9 % predicted, 73.3 % annotated) for a worse typical image
+(median 2.57 vs 1.97 pp) and the same mean; its Dice is slightly higher (0.893 vs 0.877). Most folds picked t = 0.
+**Conclusion: about 3.2-3.6 pp looks like the level this approach reaches with 9 training images; neither idea beats it.**
+The reference is 3.22 pp here and 3.60 pp in the option batch (that batch picked the option per fold). Files:
+`results/kfold5_foreground_bias/`. W&B: a run named `*_human_bf_kfold_foreground_bias` (numbers only).
+
 ## What this does not show
 
 - Only 3 check images, one split. No comparison with a pig-trained model applied to human images.
@@ -173,6 +196,7 @@ an off-by-default option. Files: `results/kfold5_coloraug/`. W&B: options run `h
 | `make_human_split.py` | Makes the split (prints by default; `--write` never overwrites) |
 | `make_human_kfold.py`, `run_kfold.sh`, `kfold_eval.py` | The 5-fold (see above) |
 | `run_kfold_coloraug.sh` | The 5-fold with colour-jitter augmentation (negative result, see above) |
+| `kfold_foreground_bias.py` | Foreground-map fat share and bias correction on the 5-fold models (negative result) |
 | `kfold_predict_options.py` | Tries 13 prediction options on the 5-fold models, picks on the check images, scores the held-out images |
 | `kfold_fixed_setting.py` | Scores the 5-fold held-out images with one fixed setting (post-hoc follow-up) |
 | `finetune_human.py` | Fine-tunes cpdino-vitb on the train images on a Mac (v1's script needs CUDA and is unchanged), scores the check images, logs numbers to W&B |
