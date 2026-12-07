@@ -1,0 +1,51 @@
+{
+  "default": {
+    "abs_err": 11.500399999999997,
+    "signed_err": -11.500399999999997,
+    "dice": 0.7829999999999999,
+    "F1@0.5": 0.5750200000000001,
+    "n_pred": 218.2
+  },
+  "picked": {
+    "abs_err": 3.1564,
+    "signed_err": -2.128133333333333,
+    "dice": 0.8774799999999999,
+    "F1@0.5": 0.5827000000000001,
+    "n_pred": 289.4
+  },
+  "strict_ref": {
+    "abs_err": 11.5606,
+    "signed_err": -11.5606,
+    "dice": 0.7828733333333332,
+    "F1@0.5": 0.5756,
+    "n_pred": 214.93333333333334
+  },
+  "folds_better_than_default": 5,
+  "hybrid": {
+    "abs_err_from_picked": 3.1564,
+    "F1@0.5_from_strict_ref": 0.5756
+  },
+  "picked_per_fold": [
+    [
+      0,
+      "niter2000+flow0.6"
+    ],
+    [
+      1,
+      "niter2000+flow0.6"
+    ],
+    [
+      2,
+      "niter2000+flow0.6"
+    ],
+    [
+      3,
+      "niter2000+flow0.6"
+    ],
+    [
+      4,
+      "niter2000+flow0.6"
+    ]
+  ],
+  "post_hoc_options": false
+}

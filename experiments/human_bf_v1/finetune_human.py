@@ -49,6 +49,24 @@ BASE_MODEL = "cpdino-vitb"
 FLOW_THRESHOLD, CELLPROB_THRESHOLD = 0.4, 0.0      # prediction settings of v1 (predict_split.py)
 
 
+def color_jitter_copies(imgs, lbls, k: int, rng):
+    """k extra copies of every train image with random colour / tone changes (labels reused unchanged).
+    Per copy: per-channel gamma 0.7-1.4; 30 % grey (channel mean); 20 % channel shuffle. Cellpose normalises each
+    image afterwards, so plain gain and offset would be cancelled; gamma, grey and channel changes are not.
+    """
+    out_i, out_l = list(imgs), list(lbls)
+    for img, lab in zip(imgs, lbls):
+        x = img.astype(np.float32) / 255.0
+        for _ in range(k):
+            y = np.clip(x, 0, 1) ** rng.uniform(0.7, 1.4, size=(1, 1, x.shape[-1])).astype(np.float32)
+            if rng.random() < 0.3:
+                y = np.repeat(y.mean(axis=-1, keepdims=True), x.shape[-1], axis=-1)
+            elif rng.random() < 0.2:
+                y = y[..., rng.permutation(x.shape[-1])]
+            out_i.append((y * 255).astype(np.uint8)); out_l.append(lab)
+    return out_i, out_l
+
+
 def score_image(model, group_dir: Path, name: str) -> dict:
     from cellpose import metrics
     from skimage import io
@@ -78,6 +96,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--n-epochs", type=int, default=100)
     p.add_argument("--learning-rate", type=float, default=1e-5)
     p.add_argument("--weight-decay", type=float, default=0.1)
+    p.add_argument("--color-aug-copies", type=int, default=0,
+                   help="add this many randomly colour/tone-jittered copies of every train image (0 = off, as before). "
+                        "Lower --n-epochs to keep the number of training crops equal (9 images x 100 epochs = 5 copies x 20).")
     p.add_argument("--no-wandb", action="store_true")
     p.add_argument("--score-test", action="store_true",
                    help="also score the held-out images (only for k-fold files, name contains 'kfold'); "
@@ -110,6 +131,8 @@ def main(argv: list[str] | None = None) -> int:
           f"| base {BASE_MODEL} | raw | epochs {a.n_epochs} | seed {a.seed}", flush=True)
     tr_imgs, tr_lbls, tr_cells = load_subset(train_names, a.group_dir, "none")
     va_imgs, va_lbls, va_cells = load_subset(val_names, a.group_dir, "none")
+    if a.color_aug_copies:
+        tr_imgs, tr_lbls = color_jitter_copies(tr_imgs, tr_lbls, a.color_aug_copies, np.random.default_rng(1000 + a.seed))
 
     model = load_cellpose(BASE_MODEL, use_gpu=True)
     if model.device.type != "mps":
@@ -121,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
               "train_cells": dict(zip(train_names, tr_cells)), "val_cells": dict(zip(val_names, va_cells)),
               "base_weights_sha256": sha256_file(base_weights), "backbone": model.backbone, "bsize_used": 384,
               "device": "mps (Apple M4 Pro)", "versions": versions(), "test_used": False,
-              "same_as_v1": "raw input, train_seg, AdamW lr 1e-5 wd 0.1, 100 epochs, batch 1, bsize 384, seed shift 100000*seed",
+              "train_inputs": len(tr_imgs), "same_as_v1": "raw input, train_seg, AdamW lr 1e-5 wd 0.1, 100 epochs, batch 1, bsize 384, seed shift 100000*seed",
               "started": dt.datetime.now().isoformat(timespec="seconds")}
     (run_dir / "train_config.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
 
@@ -166,7 +189,7 @@ def main(argv: list[str] | None = None) -> int:
     if not a.no_wandb:
         import wandb
         run = wandb.init(project="cellfoundry", name=f"2026-12-06_{label}", group="human_bf_v1", job_type="finetune",
-                         tags=["human", "bf", "cpdino-vitb", "raw", f"seed{a.seed}"],
+                         tags=["human", "bf", "cpdino-vitb", "raw", f"seed{a.seed}"] + (["coloraug"] if a.color_aug_copies else []),
                          config={k: v for k, v in config.items() if k != "versions"} | {"versions": config["versions"]})
         for e, (tl, vl) in enumerate(zip(train_losses, val_losses)):
             wandb.log({"train/loss": float(tl), **({"val/loss": float(vl)} if (e == 5 or e % 10 == 0) else {})}, step=e)

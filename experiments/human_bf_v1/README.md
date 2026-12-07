@@ -140,6 +140,26 @@ diameter 50 hurts F1; `niter 2000` gives a small gain (about 0.9 pp, near noise 
 fat share and cell count, so the "area from relaxed, count from strict" hybrid is not needed. Still one seed per fold and no
 untouched images. Files: `results/kfold5_predict_options/`. W&B run `82845y3z` (numbers only).
 
+### Colour / tone augmentation (negative result)
+
+Idea from looking at the images: some are dark blue, some pale grey, and 9 training images may not cover both.
+`finetune_human.py --color-aug-copies 4` adds 4 jittered copies of each train image (per-channel gamma 0.7-1.4, 30 % grey,
+20 % channel shuffle; masks unchanged). Cellpose normalises each image, so plain gain/offset would be cancelled.
+`run_kfold_coloraug.sh`: 45 images x 20 epochs (same number of crops as 9 x 100), same 5 folds, seed 0, then the same 13
+prediction options and picking rule. About 14.5 min per fold.
+
+| Pooled, 15 held-out images | No augmentation | Colour augmentation |
+|---|---|---|
+| Default settings, fat-share error | 11.69 pp | 11.50 pp |
+| Picked option, fat-share error | 3.60 pp | 3.16 pp |
+| Picked option, Dice / F1@0.5 | 0.872 / 0.582 | 0.877 / 0.583 |
+| Cells per image (annotated 308) | 280 | 289 |
+
+The 0.44 pp difference is inside the noise (seed spread was about 0.5 pp; one seed per fold), Dice and F1 are unchanged, and
+Positiv 11 stays the worst image (17.7 pp vs 16.8 pp). The picked option was `niter 2000` + flow 0.6 in every fold (mixed
+before). **Conclusion: no clear benefit; image-to-image colour differences are not what limits the model.** The code stays as
+an off-by-default option. Files: `results/kfold5_coloraug/`. W&B: options run `h67p6n3t`, fold runs tagged `coloraug` (numbers only).
+
 ## What this does not show
 
 - Only 3 check images, one split. No comparison with a pig-trained model applied to human images.
@@ -152,6 +172,7 @@ untouched images. Files: `results/kfold5_predict_options/`. W&B run `82845y3z` (
 |---|---|
 | `make_human_split.py` | Makes the split (prints by default; `--write` never overwrites) |
 | `make_human_kfold.py`, `run_kfold.sh`, `kfold_eval.py` | The 5-fold (see above) |
+| `run_kfold_coloraug.sh` | The 5-fold with colour-jitter augmentation (negative result, see above) |
 | `kfold_predict_options.py` | Tries 13 prediction options on the 5-fold models, picks on the check images, scores the held-out images |
 | `kfold_fixed_setting.py` | Scores the 5-fold held-out images with one fixed setting (post-hoc follow-up) |
 | `finetune_human.py` | Fine-tunes cpdino-vitb on the train images on a Mac (v1's script needs CUDA and is unchanged), scores the check images, logs numbers to W&B |
