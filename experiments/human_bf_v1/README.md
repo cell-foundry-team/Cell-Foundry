@@ -183,6 +183,23 @@ The foreground map trades a better worst case (Positiv 11: 62.9 % predicted, 73.
 The reference is 3.22 pp here and 3.60 pp in the option batch (that batch picked the option per fold). Files:
 `results/kfold5_foreground_bias/`. W&B: a run named `*_human_bf_kfold_foreground_bias` (numbers only).
 
+### Three seeds per fold (negative result)
+
+`run_kfold_seeds.sh` and `kfold_seed_average.py`, set up before any result: seeds 1 and 2 trained for every fold (seed 0 is the
+5-fold above), same split, flow 0.6, niter 2000, cellprob 0. Rule: averaging the three seeds' predicted fat share counts as better
+only if its error is at least 0.5 pp below the mean per-seed error.
+
+| Pooled, 15 held-out images | Mean abs. error |
+|---|---|
+| Seed 0 / 1 / 2 | 3.22 / 3.14 / 3.54 pp |
+| Single seed (mean +- SD) | 3.30 +- 0.21 pp |
+| Seed average | 3.30 pp (rule: not better) |
+
+The predicted fat share of one image moves by about 0.5 pp between seeds (mean SD), so the error is not training luck. It is the
+same few images every time: Positiv 11 (55.4 % predicted on average vs 73.3 % annotated, 17.9 pp) and Positiv 6 (low in all seeds).
+**Conclusion: seed noise is about 0.2 pp; a seed ensemble does not help.** Files: `results/kfold5_seed_average/`.
+W&B: a run named `*_human_bf_kfold_seed_average` (numbers only).
+
 ## What this does not show
 
 - Only 3 check images, one split. No comparison with a pig-trained model applied to human images.
@@ -197,6 +214,7 @@ The reference is 3.22 pp here and 3.60 pp in the option batch (that batch picked
 | `make_human_kfold.py`, `run_kfold.sh`, `kfold_eval.py` | The 5-fold (see above) |
 | `run_kfold_coloraug.sh` | The 5-fold with colour-jitter augmentation (negative result, see above) |
 | `kfold_foreground_bias.py` | Foreground-map fat share and bias correction on the 5-fold models (negative result) |
+| `run_kfold_seeds.sh`, `kfold_seed_average.py` | Seeds 1 and 2 for every fold and the seed average (negative result) |
 | `kfold_predict_options.py` | Tries 13 prediction options on the 5-fold models, picks on the check images, scores the held-out images |
 | `kfold_fixed_setting.py` | Scores the 5-fold held-out images with one fixed setting (post-hoc follow-up) |
 | `finetune_human.py` | Fine-tunes cpdino-vitb on the train images on a Mac (v1's script needs CUDA and is unchanged), scores the check images, logs numbers to W&B |
