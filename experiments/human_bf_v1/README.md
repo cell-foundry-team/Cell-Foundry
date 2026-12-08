@@ -298,6 +298,42 @@ on average: voting cannot recover what all models miss. Unlike `active_learning_
 Positiv_11); spread of pig models 0.16; spread across seeds 0.05; ViT-B vs cpsam gap -0.04. 15 images only.
 Files: `results/agreement_and_flags/`. Overlays stay local. W&B (numbers only): `1nmpyx4z`.
 
+### cpsam vs ViT-B with three seeds each (8 Dec 2026)
+
+cpsam seeds 1 and 2 added for all five folds; ViT-B seeds are the ones above. Flow 0.6 setting. Same bar (gain >= 0.5 pp and
+better in >= 4 of 5 folds). **This check was added after seeing cpsam seed 0.**
+
+| 15 held-out images | cpdino ViT-B | cpsam |
+|---|---|---|
+| Seeds 0 / 1 / 2 | 3.22 / 3.14 / 3.54 pp | 2.84 / 2.65 / 3.05 pp |
+| Mean of the three | 3.30 pp | 2.85 pp |
+
+4 of 5 folds better, gain 0.45 pp: **below the bar, not counted as better.** cpsam was lower with every seed, so a small
+advantage is likely but not established. Weights were deleted after scoring. Files: `results/cpsam_three_seeds/`.
+W&B (numbers only): `9x5z1zyt`.
+
+## Human phase-contrast: first baseline (8 Dec 2026)
+
+`make_human_ph_folds.py` (3-channel copies outside the repo, 4 folds in `splits/human_ph_kfold4_v1/`), `ph_eval.py`.
+10 of 11 annotated images; `VID3860_B6` is left out because its instance file has 18 layers (to be clarified). The three
+Incucyte frames (one well, three time points) are held out together. ViT-B: 100 epochs, seed 0, training on all non-held-out
+images. Nothing tuned. Default setting:
+
+| 10 images | Mean abs. fat-share error | Dice |
+|---|---|---|
+| Downloaded models, no training | 9.5 to 12.9 pp | 0.08 to 0.10 |
+| Trivial: mean fat share of the training images | 6.4 pp | |
+| ViT-B fine-tuned (flow 0.6: 2.2 pp) | 2.4 pp | 0.61 |
+
+Fat shares are small here (1 to 26 %), so 2.4 pp is a large relative error. 7 VID3860 wells (other wells in training):
+1.7 pp. 3 Incucyte images (training only on VID3860): 4.0 pp, only about a quarter to a third of the fat found. Few images,
+two sources, one seed. Files: `results/human_ph_baseline/`. W&B (numbers only): `i7z4cuad`.
+
+### Demo: image in, fat share out
+
+`fat_percent.py --weights <model> --out <folder outside the repo> image ...` writes the fat share and an outline picture.
+A research demo: the roughly 3 pp error applies only to images like the 15 brightfield ones.
+
 ## What this does not show
 
 - The zero-shot and fine-tuned rows at the top use only 3 check images; the 5-fold and transfer tables use all 15. One split.
@@ -318,6 +354,9 @@ Files: `results/agreement_and_flags/`. Overlays stay local. W&B (numbers only): 
 | `kfold_arm_compare.py` | One 5-fold variant against the baseline, with the rule (12 images, CLAHE) |
 | `transfer_to_human.py` | Pig-trained and downloaded models on the 15 human images, no human training |
 | `agreement_and_flags.py` | Agreement of the pig models, and whether disagreement flags bad images |
+| `cpsam_three_seeds.py` | cpsam vs ViT-B, three seeds each |
+| `make_human_ph_folds.py`, `ph_eval.py` | Human phase-contrast baseline |
+| `fat_percent.py` | Demo: fat share and outline picture for any image |
 | `kfold_predict_options.py` | Tries 13 prediction options on the 5-fold models, picks on the check images, scores the held-out images |
 | `kfold_fixed_setting.py` | Scores the 5-fold held-out images with one fixed setting (post-hoc follow-up) |
 | `finetune_human.py` | Fine-tunes cpdino-vitb on the train images on a Mac (v1's script needs CUDA and is unchanged), scores the check images, logs numbers to W&B |
