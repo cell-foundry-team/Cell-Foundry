@@ -265,6 +265,20 @@ a model fine-tuned on 9 human images (ViT-B: 11.7 default, 3.2 flow 0.6). One se
 is not established; for ViT-L, model and CLAHE input cannot be separated. "flow 0.6" (with niter 2000) was chosen earlier on
 human data for another model. Files: `results/pig_transfer/`. W&B (numbers only): `x5bwugza`.
 
+### cpsam fine-tuned on the human images (run 8 Dec 2026)
+
+Same five folds, 9 training images, 100 epochs, seed 0, `--base-model cpsam` (256 x 256 tiles, as Cellpose requires). Same rule
+as above. Each fold's weights were deleted after scoring (low disk space), so they are not available.
+
+| 15 held-out images | cpdino ViT-B | cpsam |
+|---|---|---|
+| Mean abs. error, flow 0.6 setting (rule) | 3.22 pp | 2.84 pp |
+| Mean abs. error, default setting | 11.69 pp | 11.77 pp |
+| Worst image | 16.8 pp | 16.0 pp |
+
+4 of 5 folds and 9 of 15 images better, but the gain (0.38 pp) is below the 0.5 pp of the rule: **not counted as better**. One
+seed. The flow 0.6 setting was chosen earlier for ViT-B. Files: `results/kfold5_cpsam/`. W&B (numbers only): `qlieirds`.
+
 ## What this does not show
 
 - The zero-shot and fine-tuned rows at the top use only 3 check images; the 5-fold and transfer tables use all 15. One split.

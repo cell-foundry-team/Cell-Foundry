@@ -24,6 +24,8 @@ def main(argv=None) -> int:
         p.add_argument(x, type=Path, required=True)
     p.add_argument("--arm", required=True, help="short name, e.g. train12 or clahe")
     p.add_argument("--preprocess", choices=["none", "imes_clahe"], default="none")
+    p.add_argument("--only-fold", type=int, default=None,
+                   help="score this fold only and write <out>/fold<k>_rows.csv (so its weights can be removed afterwards)")
     p.add_argument("--no-wandb", action="store_true")
     a = p.parse_args(argv)
     from cellpose import metrics
@@ -32,10 +34,19 @@ def main(argv=None) -> int:
     base = {r["image"]: r for r in csv.DictReader(BASELINE.open()) if r["arm"] == "plain"}
     if len(folds) != 5 or len(base) != 15:
         raise SystemExit(f"expected 5 fold files and 15 baseline rows, found {len(folds)} and {len(base)}")
-    a.out.mkdir(parents=True, exist_ok=False)
+    a.out.mkdir(parents=True, exist_ok=True)
+    if (a.out / "summary.json").exists():
+        raise SystemExit(f"{a.out} already has a summary; not overwriting")
     rows = []
     for sf in folds:
         rec = load_split(sf); k = rec["fold"]
+        if a.only_fold is not None and k != a.only_fold:
+            continue
+        saved = a.out / f"fold{k}_rows.csv"
+        if a.only_fold is None and saved.exists():
+            for r in csv.DictReader(saved.open()):
+                rows.append({**r, "fold": int(r["fold"]), **{c: float(r[c]) for c in ("fat_true", "fat_pred", "err", "baseline_err", "dice", "f1_50")}})
+            continue
         wp = glob.glob(str(a.runs_root / f"fold{k}" / "*" / "models" / "*"))
         if len(wp) != 1:
             raise SystemExit(f"fold {k}: expected one weights file, found {len(wp)}")
@@ -52,6 +63,10 @@ def main(argv=None) -> int:
                          "f1_50": round(float(2 * tp[0] / (2 * tp[0] + fp[0] + fn[0])), 4)})
         print(f"fold {k} done", flush=True)
         del model
+        if a.only_fold is not None:
+            with saved.open("w", newline="", encoding="utf-8") as fh:
+                w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+            return 0
     with (a.out / "heldout_per_image.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     e = np.abs([r["err"] for r in rows]); b = np.abs([r["baseline_err"] for r in rows])
