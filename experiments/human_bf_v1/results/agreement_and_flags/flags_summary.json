@@ -1,0 +1,30 @@
+{
+  "gap_vitb_vs_cpsam": {
+    "spearman": -0.043,
+    "spearman_without_positiv11": 0.029,
+    "worst3_caught": 1,
+    "perm_p_one_sided": 0.5465,
+    "useful": false
+  },
+  "spread_across_3_seeds": {
+    "spearman": 0.046,
+    "spearman_without_positiv11": -0.174,
+    "worst3_caught": 2,
+    "perm_p_one_sided": 0.4411,
+    "useful": false
+  },
+  "gap_default_vs_flow06": {
+    "spearman": 0.414,
+    "spearman_without_positiv11": 0.284,
+    "worst3_caught": 2,
+    "perm_p_one_sided": 0.0688,
+    "useful": false
+  },
+  "spread_of_3_pig_models": {
+    "spearman": 0.164,
+    "spearman_without_positiv11": -0.029,
+    "worst3_caught": 2,
+    "perm_p_one_sided": 0.2813,
+    "useful": false
+  }
+}

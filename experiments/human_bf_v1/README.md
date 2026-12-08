@@ -279,6 +279,25 @@ as above. Each fold's weights were deleted after scoring (low disk space), so th
 4 of 5 folds and 9 of 15 images better, but the gain (0.38 pp) is below the 0.5 pp of the rule: **not counted as better**. One
 seed. The flow 0.6 setting was chosen earlier for ViT-B. Files: `results/kfold5_cpsam/`. W&B (numbers only): `qlieirds`.
 
+### Model agreement, and can disagreement flag bad images? (8 Dec 2026, saved predictions only)
+
+`agreement_and_flags.py`. **A:** the three pig-trained models (no human training, default setting) grouped at IoU >= 0.30.
+
+| Found by | Share of cell groups | Matches an annotated cell, IoU >= 0.3 | IoU >= 0.5 |
+|---|---|---|---|
+| all 3 | 62 % | 82 % | 55 % |
+| 2 | 17 % | 65 % | 34 % |
+| 1 | 20 % | 50 % | 24 % |
+
+Agreement carries information but is not ground truth. Even the union of all three underestimates the fat share by 12.7 pp
+on average: voting cannot recover what all models miss. Unlike `active_learning_2.0`, groups are built in a fixed model order
+(no cell probabilities saved), and these models never trained on human cells.
+
+**B (negative):** no disagreement signal showed which images have a large error. Bar fixed beforehand: Spearman >= 0.6,
+>= 0.5 without Positiv_11, and 2 of the 3 worst images in the top 3. Best: default vs flow 0.6 gap, 0.41 (0.28 without
+Positiv_11); spread of pig models 0.16; spread across seeds 0.05; ViT-B vs cpsam gap -0.04. 15 images only.
+Files: `results/agreement_and_flags/`. Overlays stay local. W&B (numbers only): `1nmpyx4z`.
+
 ## What this does not show
 
 - The zero-shot and fine-tuned rows at the top use only 3 check images; the 5-fold and transfer tables use all 15. One split.
@@ -298,6 +317,7 @@ seed. The flow 0.6 setting was chosen earlier for ViT-B. Files: `results/kfold5_
 | `kfold_pigpre_compare.py` | Plain vs pig-pretrained 5-fold at one fixed setting (negative result) |
 | `kfold_arm_compare.py` | One 5-fold variant against the baseline, with the rule (12 images, CLAHE) |
 | `transfer_to_human.py` | Pig-trained and downloaded models on the 15 human images, no human training |
+| `agreement_and_flags.py` | Agreement of the pig models, and whether disagreement flags bad images |
 | `kfold_predict_options.py` | Tries 13 prediction options on the 5-fold models, picks on the check images, scores the held-out images |
 | `kfold_fixed_setting.py` | Scores the 5-fold held-out images with one fixed setting (post-hoc follow-up) |
 | `finetune_human.py` | Fine-tunes cpdino-vitb on the train images on a Mac (v1's script needs CUDA and is unchanged), scores the check images, logs numbers to W&B |

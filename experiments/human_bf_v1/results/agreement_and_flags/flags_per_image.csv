@@ -1,0 +1,16 @@
+image,abs_err,gap_vitb_vs_cpsam,spread_across_3_seeds,gap_default_vs_flow06,spread_of_3_pig_models
+CLD-AIM-04 HUMAN 10x Training Positiv_1,1.544,1.824,0.272,7.241,4.185
+CLD-AIM-04 HUMAN 10x Training Positiv_10,2.943,0.045,0.25,15.347,3.603
+CLD-AIM-04 HUMAN 10x Training Positiv_11,16.766,0.807,1.207,16.499,5.092
+CLD-AIM-04 HUMAN 10x Training Positiv_12,3.704,2.932,0.435,4.005,4.968
+CLD-AIM-04 HUMAN 10x Training Positiv_13,0.613,0.795,0.29,5.984,1.796
+CLD-AIM-04 HUMAN 10x Training Positiv_15,3.67,0.672,0.195,6.776,0.361
+CLD-AIM-04 HUMAN 10x Training Positiv_17,1.516,2.84,0.364,3.421,4.797
+CLD-AIM-04 HUMAN 10x Training Positiv_18,1.971,0.876,0.323,8.36,3.095
+CLD-AIM-04 HUMAN 10x Training Positiv_2,0.959,1.035,0.382,5.565,2.108
+CLD-AIM-04 HUMAN 10x Training Positiv_3,1.08,0.09,0.44,9.693,1.347
+CLD-AIM-04 HUMAN 10x Training Positiv_4,1.017,1.001,0.603,13.24,1.895
+CLD-AIM-04 HUMAN 10x Training Positiv_6,5.76,0.617,1.141,21.991,1.752
+CLD-AIM-04 HUMAN 10x Training Positiv_7,3.311,1.354,0.155,15.502,1.494
+CLD-AIM-04 HUMAN 10x Training Positiv_8,2.156,1.145,0.189,6.541,0.302
+CLD-AIM-04 HUMAN 10x Training Positiv_9,1.298,1.206,0.198,8.262,2.455
