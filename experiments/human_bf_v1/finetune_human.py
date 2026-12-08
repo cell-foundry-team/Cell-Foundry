@@ -99,6 +99,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--color-aug-copies", type=int, default=0,
                    help="add this many randomly colour/tone-jittered copies of every train image (0 = off, as before). "
                         "Lower --n-epochs to keep the number of training crops equal (9 images x 100 epochs = 5 copies x 20).")
+    p.add_argument("--base-weights", type=Path, default=None,
+                   help="start from these weights (a Cellpose model file, e.g. a pig-trained cpdino-vitb) instead of the "
+                        "downloaded cpdino-vitb; default: unchanged behaviour")
     p.add_argument("--no-wandb", action="store_true")
     p.add_argument("--score-test", action="store_true",
                    help="also score the held-out images (only for k-fold files, name contains 'kfold'); "
@@ -134,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.color_aug_copies:
         tr_imgs, tr_lbls = color_jitter_copies(tr_imgs, tr_lbls, a.color_aug_copies, np.random.default_rng(1000 + a.seed))
 
-    model = load_cellpose(BASE_MODEL, use_gpu=True)
+    model = load_cellpose(str(a.base_weights) if a.base_weights else BASE_MODEL, use_gpu=True)
     if model.device.type != "mps":
         raise SystemExit(f"Model is on {model.device}, expected the Apple GPU (mps).")
     base_weights = Path(model.pretrained_model)
@@ -142,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
               "split": {"name": split["name"], "fingerprint": split["fingerprint"], "seed": split["seed"]},
               "train_images": train_names, "val_images": val_names,
               "train_cells": dict(zip(train_names, tr_cells)), "val_cells": dict(zip(val_names, va_cells)),
-              "base_weights_sha256": sha256_file(base_weights), "backbone": model.backbone, "bsize_used": 384,
+              "base_weights_sha256": sha256_file(base_weights), "base_start": str(a.base_weights) if a.base_weights else BASE_MODEL, "backbone": model.backbone, "bsize_used": 384,
               "device": "mps (Apple M4 Pro)", "versions": versions(), "test_used": False,
               "train_inputs": len(tr_imgs), "same_as_v1": "raw input, train_seg, AdamW lr 1e-5 wd 0.1, 100 epochs, batch 1, bsize 384, seed shift 100000*seed",
               "started": dt.datetime.now().isoformat(timespec="seconds")}
@@ -188,8 +191,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if not a.no_wandb:
         import wandb
-        run = wandb.init(project="cellfoundry", name=f"2026-12-06_{label}", group="human_bf_v1", job_type="finetune",
-                         tags=["human", "bf", "cpdino-vitb", "raw", f"seed{a.seed}"] + (["coloraug"] if a.color_aug_copies else []),
+        run = wandb.init(project="cellfoundry", name=f"{dt.date.today()}_{label}", group="human_bf_v1", job_type="finetune",
+                         tags=["pig" if "porcine" in split["name"] else "human", "bf", "cpdino-vitb", "raw", f"seed{a.seed}"]
+                         + (["coloraug"] if a.color_aug_copies else []) + (["pigpre"] if a.base_weights else []),
                          config={k: v for k, v in config.items() if k != "versions"} | {"versions": config["versions"]})
         for e, (tl, vl) in enumerate(zip(train_losses, val_losses)):
             wandb.log({"train/loss": float(tl), **({"val/loss": float(vl)} if (e == 5 or e % 10 == 0) else {})}, step=e)

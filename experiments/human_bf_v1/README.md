@@ -215,9 +215,29 @@ The models give stable answers, and the mean is close to the labelled images (ab
 share the same systematic mistakes (fattest labelled images underestimated), and nothing here is predicted above 56 %, so it
 says nothing about very fat images. Files: `results/unlabelled_consistency/`. W&B: run `2026-12-07_human_bf_unlabelled_consistency` (numbers only).
 
+### Pig pretraining, then human 5-fold (negative result, run 7 Dec 2026)
+
+cpdino-vitb was first trained on the 18 pig brightfield train images (`splits/porcine_bf_v1.json`, raw input, 100 epochs,
+seed 0, Mac; 4 pig check images 1.13 pp; pig test images not used), then fine-tuned in each of the five human folds starting
+from those weights (`--base-weights`; same splits and settings, seed 0). Rule, stated before the result: better only if the
+pooled error on the 15 held-out images is at least 0.5 pp below the plain 5-fold.
+
+| Pooled, 15 held-out images | Plain | Pig-pretrained | Rule |
+|---|---|---|---|
+| Cellprob 0, flow 0.6, niter 2000 (main comparison) | 3.22 pp | 3.13 pp | not better |
+| Default prediction settings | 11.69 pp | 11.34 pp | not better |
+| Setting picked per fold on the check images (not part of the rule) | 3.24 pp | 2.55 pp | not counted |
+
+At the main setting 7 of 15 images improved and 8 got worse; Dice and F1@0.5 are about the same; Positiv 11 went from 16.8 to
+18.6 pp. The gap in the last row comes mostly from fold 2 (3.72 to 1.02 pp; about 0.54 of the 0.69 pp), and that row was not
+named in the rule. **Conclusion: no clear benefit from pig pretraining with these data.**
+Interruption: the Mac's battery ran out during fold 2; fold 2 was restarted from the beginning (same seed and settings) and
+folds 3 and 4 followed. The partial run is not used. Files: `results/kfold5_pigpre/`. W&B (numbers only): pig training
+`8vdifryf`, comparison run `0od4qvru`, fold runs tagged `pigpre`.
+
 ## What this does not show
 
-- Only 3 check images, one split. No comparison with a pig-trained model applied to human images.
+- Only 3 check images, one split. A pig-trained model was not scored on human images without further human training.
 - The diameter was not tuned; thresholds were tuned only inside the 5-fold above.
 - Weights, images, masks and overlays are not stored here (IMES data stays out of the repo).
 
@@ -231,6 +251,7 @@ says nothing about very fat images. Files: `results/unlabelled_consistency/`. W&
 | `kfold_foreground_bias.py` | Foreground-map fat share and bias correction on the 5-fold models (negative result) |
 | `run_kfold_seeds.sh`, `kfold_seed_average.py` | Seeds 1 and 2 for every fold and the seed average (negative result) |
 | `unlabelled_consistency.py` | Agreement of the five fold models on the 36 unlabelled images (check, no labels) |
+| `kfold_pigpre_compare.py` | Plain vs pig-pretrained 5-fold at one fixed setting (negative result) |
 | `kfold_predict_options.py` | Tries 13 prediction options on the 5-fold models, picks on the check images, scores the held-out images |
 | `kfold_fixed_setting.py` | Scores the 5-fold held-out images with one fixed setting (post-hoc follow-up) |
 | `finetune_human.py` | Fine-tunes cpdino-vitb on the train images on a Mac (v1's script needs CUDA and is unchanged), scores the check images, logs numbers to W&B |

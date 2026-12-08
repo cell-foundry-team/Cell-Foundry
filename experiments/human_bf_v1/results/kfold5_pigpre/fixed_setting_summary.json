@@ -1,0 +1,21 @@
+{
+  "setting": "cellprob 0, flow 0.6, niter 2000, seed 0",
+  "plain": {
+    "abs_err": 3.2205333333333335,
+    "signed_err": -1.7982666666666665,
+    "median_abs_err": 1.971,
+    "worst_abs_err": 16.766,
+    "dice": 0.8774866666666665,
+    "f1_50": 0.5813333333333334
+  },
+  "pigpre": {
+    "abs_err": 3.128933333333334,
+    "signed_err": -2.003733333333334,
+    "median_abs_err": 1.752,
+    "worst_abs_err": 18.553,
+    "dice": 0.8780666666666666,
+    "f1_50": 0.5866266666666667
+  },
+  "images_better_with_pig": 7,
+  "pig_pretraining_better": false
+}
