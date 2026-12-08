@@ -235,9 +235,39 @@ Interruption: the Mac's battery ran out during fold 2; fold 2 was restarted from
 folds 3 and 4 followed. The partial run is not used. Files: `results/kfold5_pigpre/`. W&B (numbers only): pig training
 `8vdifryf`, comparison run `0od4qvru`, fold runs tagged `pigpre`.
 
+### 12 training images, and CLAHE (negative results, run 8 Dec 2026)
+
+Rule, stated before any result: better only if the pooled error on the 15 held-out images is at least 0.5 pp below the
+baseline (3.22 pp) AND lower in at least 4 of 5 folds. Setting: cellprob 0, flow 0.6, niter 2000, seed 0.
+
+| Variant | Mean abs. error | Folds better | Images better | Verdict |
+|---|---|---|---|---|
+| Check images added to training (12 instead of 9; `--train-on-check`) | 3.06 pp | 4/5 | 10/15 | not better (gain 0.16 pp) |
+| IMES CLAHE input at training and prediction (`--preprocess imes_clahe`) | 3.24 pp | 3/5 | 8/15 | not better |
+
+With `--train-on-check` the check-image scores of those runs are not unseen and are not used. Files: `results/kfold5_train12/`,
+`results/kfold5_clahe/`. W&B (numbers only): `vp4uvhug`, `lpmt6j2x`.
+
+### Pig-trained models on human images, no human training (run 8 Dec 2026)
+
+`transfer_to_human.py`: all 15 annotated human images are unseen. Seed 0 of each model, each with the preprocessing it was
+trained with (ViT-L: CLAHE; others: raw). The ViT-B pig model was trained on the Mac, cpsam and ViT-L on CAIRO. Settings fixed
+before the run; nothing tuned. Mean absolute fat-share error (pp):
+
+| Model | Downloaded, default | Pig-trained, default | Downloaded, flow 0.6 | Pig-trained, flow 0.6 |
+|---|---|---|---|---|
+| cpsam | 28.5 | 15.2 | 23.6 | 9.6 |
+| cpdino ViT-L | 28.5 | 20.6 | 23.4 | 16.2 |
+| cpdino ViT-B | 29.8 | 17.4 | 24.7 | 13.5 |
+
+Every model underestimates the fat share on average. Pig training helps a lot against the downloaded weights but stays far from
+a model fine-tuned on 9 human images (ViT-B: 11.7 default, 3.2 flow 0.6). One seed per model, so the ranking between the three
+is not established; for ViT-L, model and CLAHE input cannot be separated. "flow 0.6" (with niter 2000) was chosen earlier on
+human data for another model. Files: `results/pig_transfer/`. W&B (numbers only): `x5bwugza`.
+
 ## What this does not show
 
-- Only 3 check images, one split. A pig-trained model was not scored on human images without further human training.
+- The zero-shot and fine-tuned rows at the top use only 3 check images; the 5-fold and transfer tables use all 15. One split.
 - The diameter was not tuned; thresholds were tuned only inside the 5-fold above.
 - Weights, images, masks and overlays are not stored here (IMES data stays out of the repo).
 
@@ -252,6 +282,8 @@ folds 3 and 4 followed. The partial run is not used. Files: `results/kfold5_pigp
 | `run_kfold_seeds.sh`, `kfold_seed_average.py` | Seeds 1 and 2 for every fold and the seed average (negative result) |
 | `unlabelled_consistency.py` | Agreement of the five fold models on the 36 unlabelled images (check, no labels) |
 | `kfold_pigpre_compare.py` | Plain vs pig-pretrained 5-fold at one fixed setting (negative result) |
+| `kfold_arm_compare.py` | One 5-fold variant against the baseline, with the rule (12 images, CLAHE) |
+| `transfer_to_human.py` | Pig-trained and downloaded models on the 15 human images, no human training |
 | `kfold_predict_options.py` | Tries 13 prediction options on the 5-fold models, picks on the check images, scores the held-out images |
 | `kfold_fixed_setting.py` | Scores the 5-fold held-out images with one fixed setting (post-hoc follow-up) |
 | `finetune_human.py` | Fine-tunes cpdino-vitb on the train images on a Mac (v1's script needs CUDA and is unchanged), scores the check images, logs numbers to W&B |

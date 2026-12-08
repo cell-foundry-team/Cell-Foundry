@@ -42,11 +42,12 @@ import numpy as np
 
 V1_SCRIPTS = Path(__file__).resolve().parents[1] / "cpdino_vitb_finetune_v1" / "scripts"
 sys.path.insert(0, str(V1_SCRIPTS))
-from finetune_cpdino import SEED_STRIDE, load_subset, numpy_seed_offset  # noqa: E402
+from finetune_cpdino import PREPROCESS, SEED_STRIDE, load_subset, numpy_seed_offset  # noqa: E402
 from split_io import check_label, find_gt, find_image, load_cellpose, load_labels, load_split, sha256_file, versions  # noqa: E402
 
 BASE_MODEL = "cpdino-vitb"
 FLOW_THRESHOLD, CELLPROB_THRESHOLD = 0.4, 0.0      # prediction settings of v1 (predict_split.py)
+PREPROCESS_NAME = "none"                          # score_image applies the same preprocessing as training
 
 
 def color_jitter_copies(imgs, lbls, k: int, rng):
@@ -71,7 +72,7 @@ def score_image(model, group_dir: Path, name: str) -> dict:
     from cellpose import metrics
     from skimage import io
 
-    img = io.imread(find_image(group_dir, name))
+    img = PREPROCESS[PREPROCESS_NAME](io.imread(find_image(group_dir, name)))
     gt = load_labels(find_gt(group_dir, name))
     pred, _, _ = model.eval(img, batch_size=1, flow_threshold=FLOW_THRESHOLD,
                             cellprob_threshold=CELLPROB_THRESHOLD, normalize=True)
@@ -102,24 +103,35 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--base-weights", type=Path, default=None,
                    help="start from these weights (a Cellpose model file, e.g. a pig-trained cpdino-vitb) instead of the "
                         "downloaded cpdino-vitb; default: unchanged behaviour")
+    p.add_argument("--base-model", choices=["cpdino-vitb", "cpsam"], default=BASE_MODEL,
+                   help="downloaded model to start from (ignored with --base-weights); cpsam trains on 256 x 256 tiles")
+    p.add_argument("--preprocess", choices=["none", "imes_clahe"], default="none", help="applied at training AND scoring")
+    p.add_argument("--train-on-check", action="store_true",
+                   help="k-fold only: add the check images to training (12 instead of 9). Check scores are then NOT unseen.")
     p.add_argument("--no-wandb", action="store_true")
     p.add_argument("--score-test", action="store_true",
                    help="also score the held-out images (only for k-fold files, name contains 'kfold'); "
                         "never for human_bf_v1, whose test images stay closed")
     a = p.parse_args(argv)
+    global PREPROCESS_NAME
+    PREPROCESS_NAME = a.preprocess
 
     import torch
     from cellpose import io as cpio, train
 
     if not torch.backends.mps.is_available():
         raise SystemExit("No Apple GPU (MPS) found: training on CPU would take far too long.")
-    label = check_label(a.label or f"{BASE_MODEL}-ft-raw-human-v1-s{a.seed}")
+    label = check_label(a.label or f"{a.base_model}-ft-raw-human-v1-s{a.seed}")
     split = load_split(a.split_file)
     if split["group_dir_name"] != a.group_dir.name:
         raise SystemExit(f"Split was made for '{split['group_dir_name']}', not '{a.group_dir.name}'.")
     train_names, val_names = split["splits"]["train"], split["splits"]["val"]
     if a.score_test and "kfold" not in split["name"]:
         raise SystemExit(f"--score-test is only allowed for k-fold splits, not '{split['name']}'.")
+    if a.train_on_check:
+        if "kfold" not in split["name"]:
+            raise SystemExit("--train-on-check is only allowed for k-fold splits.")
+        train_names = train_names + val_names
     random.seed(a.seed)
     torch.manual_seed(a.seed)
 
@@ -131,21 +143,22 @@ def main(argv: list[str] | None = None) -> int:
     logging.getLogger().addHandler(fh)
 
     print(f"split {split['name']} ({split['fingerprint']}) | train {len(train_names)} | check {len(val_names)} "
-          f"| base {BASE_MODEL} | raw | epochs {a.n_epochs} | seed {a.seed}", flush=True)
-    tr_imgs, tr_lbls, tr_cells = load_subset(train_names, a.group_dir, "none")
-    va_imgs, va_lbls, va_cells = load_subset(val_names, a.group_dir, "none")
+          f"| base {a.base_weights.name if a.base_weights else a.base_model} | preprocess {a.preprocess} | epochs {a.n_epochs} | seed {a.seed}", flush=True)
+    tr_imgs, tr_lbls, tr_cells = load_subset(train_names, a.group_dir, a.preprocess)
+    va_imgs, va_lbls, va_cells = load_subset(val_names, a.group_dir, a.preprocess)
     if a.color_aug_copies:
         tr_imgs, tr_lbls = color_jitter_copies(tr_imgs, tr_lbls, a.color_aug_copies, np.random.default_rng(1000 + a.seed))
 
-    model = load_cellpose(str(a.base_weights) if a.base_weights else BASE_MODEL, use_gpu=True)
+    model = load_cellpose(str(a.base_weights) if a.base_weights else a.base_model, use_gpu=True)
     if model.device.type != "mps":
         raise SystemExit(f"Model is on {model.device}, expected the Apple GPU (mps).")
     base_weights = Path(model.pretrained_model)
+    bsize = 256 if model.backbone == "sam_vitl" else 384       # Cellpose requires 256 for cpsam
     config = {"args": {k: str(v) for k, v in vars(a).items()}, "label": label,
               "split": {"name": split["name"], "fingerprint": split["fingerprint"], "seed": split["seed"]},
               "train_images": train_names, "val_images": val_names,
               "train_cells": dict(zip(train_names, tr_cells)), "val_cells": dict(zip(val_names, va_cells)),
-              "base_weights_sha256": sha256_file(base_weights), "base_start": str(a.base_weights) if a.base_weights else BASE_MODEL, "backbone": model.backbone, "bsize_used": 384,
+              "base_weights_sha256": sha256_file(base_weights), "base_start": str(a.base_weights) if a.base_weights else a.base_model, "backbone": model.backbone, "bsize_used": bsize, "check_images_in_training": a.train_on_check,
               "device": "mps (Apple M4 Pro)", "versions": versions(), "test_used": False,
               "train_inputs": len(tr_imgs), "same_as_v1": "raw input, train_seg, AdamW lr 1e-5 wd 0.1, 100 epochs, batch 1, bsize 384, seed shift 100000*seed",
               "started": dt.datetime.now().isoformat(timespec="seconds")}
@@ -156,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
         weights_path, train_losses, val_losses = train.train_seg(
             model.net, train_data=tr_imgs, train_labels=tr_lbls, test_data=va_imgs, test_labels=va_lbls,
             channel_axis=-1, learning_rate=a.learning_rate, weight_decay=a.weight_decay, n_epochs=a.n_epochs,
-            batch_size=1, bsize=384, min_train_masks=0, save_path=run_dir, save_every=100, model_name=label)
+            batch_size=1, bsize=bsize, min_train_masks=0, save_path=run_dir, save_every=100, model_name=label)
     seconds = time.time() - t0
     with (run_dir / "losses.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
@@ -192,8 +205,8 @@ def main(argv: list[str] | None = None) -> int:
     if not a.no_wandb:
         import wandb
         run = wandb.init(project="cellfoundry", name=f"{dt.date.today()}_{label}", group="human_bf_v1", job_type="finetune",
-                         tags=["pig" if "porcine" in split["name"] else "human", "bf", "cpdino-vitb", "raw", f"seed{a.seed}"]
-                         + (["coloraug"] if a.color_aug_copies else []) + (["pigpre"] if a.base_weights else []),
+                         tags=["pig" if "porcine" in split["name"] else "human", "bf", a.base_model, "raw" if a.preprocess == "none" else a.preprocess, f"seed{a.seed}"]
+                         + (["coloraug"] if a.color_aug_copies else []) + (["pigpre"] if a.base_weights else []) + (["train12"] if a.train_on_check else []),
                          config={k: v for k, v in config.items() if k != "versions"} | {"versions": config["versions"]})
         for e, (tl, vl) in enumerate(zip(train_losses, val_losses)):
             wandb.log({"train/loss": float(tl), **({"val/loss": float(vl)} if (e == 5 or e % 10 == 0) else {})}, step=e)
