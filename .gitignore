@@ -70,3 +70,8 @@ active_learning/**/demo_cycle/
 
 # Weights & Biases local run files
 wandb/
+
+# --- Active learning 2.0: run outputs contain image crops of IMES data; only the code and README are tracked ---
+active_learning_2.0/*
+!active_learning_2.0/README.md
+!active_learning_2.0/*.py

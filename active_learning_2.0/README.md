@@ -27,9 +27,10 @@ package, but every cell is listed in `reports/all_candidates.csv`.
 ## Safety checks (the script stops if any fails)
 
 - no image may be in split `porcine_bf_v1` (`splits/porcine_bf_v1.json`); its test images stay out of every export and retraining
+- with `--annotated-dir <folder with the 28 annotated images>`, no image may have exactly the same pixels as an annotated image, whatever its file name (a re-saved copy is caught; a cropped or rescaled one is not). Optional, but recommended
 - the weight files' SHA-256 must match `SHA256SUMS.txt` in `--weights`
 - the weights are loaded with every key checked and compared with the file after loading (Cellpose itself only warns)
-- `--out` must be a new folder or an earlier run of this script; predictions are cached per model and image inside it
+- `--out` must be outside the repo (the outputs contain IMES images), and a new folder or an earlier run of this script; predictions are cached per model and image inside it
 - each model's cache stores its weights SHA-256, preprocessing and flow/cellprob thresholds (`masks/<model>/cache_meta.json`); a re-run with different weights or thresholds stops instead of reusing the old masks (an older run without that file is checked against its `summary.json`)
 
 ## Run
