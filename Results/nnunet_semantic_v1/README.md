@@ -1,6 +1,6 @@
 # nnU-Net 2D (semantic fat / not fat) on porcine brightfield, split `porcine_bf_v1`
 
-Run on CAIRO on 9 Nov 2026. Scripts: `experiments/semantic_nnunet_v1/` on branch `pavin/training-day` (not yet on main).
+Run on CAIRO on 9 Nov 2026. Scripts: `experiments/semantic_nnunet_v1/`.
 Raw images, our split as fold 0 (18 train, 4 val), `nnUNetTrainer_10epochs`, 3 repeats (separate results folders; nnU-Net has no seed flag).
 Weights, masks and images are not committed.
 
