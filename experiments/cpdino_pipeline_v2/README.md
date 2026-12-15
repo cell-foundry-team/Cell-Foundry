@@ -1,7 +1,8 @@
 # cpdino-vitb pipeline v2: Stage 0 (reproduce Cellpose's default fine-tuning)
 
 **Data:** porcine bright-field (`Training_porcine_bf`) · **Split:** `porcine_bf_v1` (fingerprint `22d6fd1c60e2`, 18 / 4 / 6)
-**Status:** Stage 0 passed (2 Dec 2026). Test set not used.
+**Status:** Stage 0 passed (2 Dec 2026). Stage 1 (augmentation) closed 15 Dec 2026: no change adopted, see
+`../cpdino_pipeline_v2_stage1_augmentation/`. Stage 0 (this folder) stays the baseline. Test set not used.
 
 ## Why
 
@@ -61,41 +62,39 @@ Scorer output: `results/stage0/summary.csv`, `results/stage0/per_image.csv`.
 
 v2 Stage 0 is the baseline for all later variants.
 
-## Next stages (one change at a time, accepted only by the decision rule below)
+## Stages (order changed 13 Dec 2026 on the professor's recommendation; one change at a time)
 
-1. Prediction settings only (no training): cellprob / flow threshold, test-time flips, tile overlap, small-object filter.
-2. Sampling: crops per epoch, crop size, oversampling hard images.
-3. Augmentation: brightness/contrast/gamma, blur/noise, colour, elastic.
-4. Preprocessing: flat-field, grey vs RGB, normalisation, downscaling.
-5. Optimisation: epochs, LR schedule, batch size, frozen backbone, bf16 training.
-6. Combine accepted changes → 3 seeds → test once → 5-fold among final candidates.
+| Stage | What | Training? | Seeds | Status |
+|---|---|---|---|---|
+| 0 | Own loop reproducing v1 (this folder) | yes | 0, 1, 2 | done, passed |
+| 1 | Augmentation: 11 extra augmentations, one at a time + robustness readout | yes | 0 | done: none adopted → `../cpdino_pipeline_v2_stage1_augmentation/` |
+| 2 | Sampling: crops per epoch, crop size, cell-centred crops, oversampling hard images | yes | 0 | next |
+| 3 | Preprocessing: flat-field, grey vs RGB, normalisation, downscaling | yes | 0 | |
+| 4 | Optimisation: epochs, LR schedule, batch size, frozen backbone, bf16 training | yes | 0 | |
+| 5 | Prediction settings on the current best model: cellprob / flow threshold, test-time flips, tile overlap, small-object filter | no | 0 | |
+| 6 | Final pipeline: 3 seeds vs Stage 0 → k-fold only if needed → test once | yes | 0, 1, 2 | |
 
-## Decision rule (step 1 fixed 2 Dec, step 2 added 3 Dec 2026; both before any variant result)
+Winners of a stage become the baseline for the next one. Prediction settings come last because the best thresholds
+depend on the trained model; until then they stay at the v1 values. The variant list of each stage is fixed before
+the stage starts.
 
-A variant is accepted only if it passes **both** steps against the current baseline. Otherwise the simpler
-setting is kept.
+## Decision rule (Stages 1–5; fixed 13 Dec 2026 before any Stage 1 result)
 
-**Step 1: screen on the check images** (seeds 0–2): mean |fat % error| on the differentiated check images
-better by ≥ 0.2 pp and better in 3 of 3 seeds; control (Negativ_2) not worse by > 0.2 pp; mean Dice and
-F1@0.7 not worse. 0.2 pp ≈ one seed SD of v1 (0.17 pp). Seeds are only paired (same random draws) when the
-variant does not change the random-number use, e.g. prediction-only settings; after an augmentation change
-the seeds no longer cancel training noise, which is one reason for step 2.
+Replaces the two-step rule of 2/3 Dec (3-seed screen + 4-fold confirmation). Each variant is trained with
+**seed 0** and compared, paired, with the current baseline (seed 0, same prediction settings) on the
+differentiated check images; gain = baseline mean |fat % error| − variant mean |fat % error|:
 
-**Step 2: confirm on a 4-fold** (only variants that passed step 1):
-- Folds: 4 folds over the **22 non-test images** of `porcine_bf_v1` (train + check), whole images, stratified
-  like `porcine_bf_v1`. The 6 test images are **never** part of any fold (not in train, val or test); they stay
-  closed until the final model. The fold script and fold files are added before any k-fold run.
-- Baseline: the current baseline settings trained once per fold (seed 0). Prediction-only variants (Stage 1)
-  are run on these same fold models, without extra training.
-- Accept if: pooled mean |fat % error| over all held-out differentiated images ≥ 0.2 pp better than the
-  k-fold baseline; better in at least 3 of 4 folds (fold mean |fat % error|); control |fat % error| (pooled
-  over the held-out controls) not worse by > 0.2 pp; pooled mean Dice and F1@0.7 not worse.
-- k-fold numbers are compared only with k-fold numbers (each fold trains on fewer than 18 images), never with
-  the check-image numbers.
+- **Accept:** gain ≥ 0.4 pp, control (Negativ_2) not worse by > 0.2 pp, mean Dice not lower by > 0.01, mean F1@0.7
+  not lower by > 0.025.
+- **Borderline** (gain 0.2–0.4 pp, safeguards met): train seeds 1 and 2 for the variant (and the baseline where
+  needed) and require a mean gain ≥ 0.2 pp, better in 3 of 3 seeds, same safeguards.
+- **Reject:** otherwise; the simpler setting is kept.
 
-Why two steps: with only 3 differentiated check images, no threshold can tell a gain that only fits these 3
-images from a general one; a higher threshold would mainly reject real gains. The screen keeps the cost low,
-the k-fold confirms on 22 images.
+Why: Stage 0 seeds differ by ~0.21 pp (1.31 / 1.72 / 1.60), so a single-run difference has ~0.3 pp noise; at a
+0.2 pp threshold a useless variant would pass ~25 % of the time, at 0.4 pp ~9 %. The borderline tier keeps real but
+modest gains. The Dice / F1 tolerances are ~2 SD of single-run noise. A same-seed rerun of the baseline differed by
+0.002 pp (GPU randomness negligible). Safety net: the final pipeline must beat Stage 0 over 3 seeds; if not,
+accepted changes are removed one at a time. Implementation: `check_stage1.py` in the Stage 1 folder.
 
 ## Run (PowerShell, from this folder)
 
