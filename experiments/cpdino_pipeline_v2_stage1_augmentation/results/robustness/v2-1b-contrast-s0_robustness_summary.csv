@@ -1,0 +1,17 @@
+condition,variant,n_images,mean_abs_delta_pp,max_abs_delta_pp,mean_dice_vs_identity
+differentiated,identity,3,0.0,0.0,1.0
+differentiated,hflip,3,0.155,0.21,0.9641
+differentiated,vflip,3,0.125,0.196,0.9581
+differentiated,rot90,3,0.05,0.076,0.9544
+differentiated,bright_0.8,3,0.058,0.147,0.9968
+differentiated,bright_1.2,3,1.435,2.955,0.96
+differentiated,gamma_0.8,3,0.247,0.334,0.9883
+differentiated,gamma_1.2,3,0.265,0.325,0.9905
+control,identity,1,0.0,0.0,1.0
+control,hflip,1,0.011,0.011,0.9292
+control,vflip,1,0.016,0.016,0.9592
+control,rot90,1,0.073,0.073,0.8577
+control,bright_0.8,1,0.0,0.0,0.9985
+control,bright_1.2,1,0.018,0.018,0.9343
+control,gamma_0.8,1,0.002,0.002,0.9957
+control,gamma_1.2,1,0.001,0.001,0.9968

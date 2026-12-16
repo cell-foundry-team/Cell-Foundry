@@ -1,0 +1,37 @@
+# Stage 1j: Stage 0 + ONE extra augmentation: elastic (geometric).
+#   smooth random displacement field: Gaussian-smoothed noise (sigma px), scaled to max_disp px
+# Flow targets are recomputed from the deformed instance mask (v2_geometric.py) on a window of
+# bsize + 2 * margin px; margin >= the largest cell diameter. Crops without the deformation use
+# Cellpose's own crop, identical to Stage 0. Values fixed 13 Dec 2026 (plan doc 4.1).
+
+[model]
+base_model = "cpdino-vitb"      # built-in Cellpose name or a path to a weights file
+
+[data]
+preprocess = "raw"              # no CLAHE (dropped, mentor 5 Nov)
+normalize = "cellpose_default"  # per channel: 1st percentile -> 0, 99th -> 1, whole image, once
+
+[train]
+n_epochs = 100
+learning_rate = 1e-5
+lr_schedule = "cellpose"        # warm-up 10 epochs, constant, then halve every 5 epochs over the last 50
+weight_decay = 0.1              # AdamW
+batch_size = 1
+bsize = 384                     # training crop size (px)
+crops_per_image = 1             # crops drawn from each training image per epoch (v1: 1)
+min_train_masks = 0             # keep the control image (Cellpose default 5 would drop it)
+precision = "fp32"              # training precision (v1: bf16 model converted to FP32)
+
+[augment]
+engine = "cellpose"             # Cellpose random_rotate_and_resize: crop, rotation, scale, h-flip
+scale_range = 0.5               # scale drawn from 0.75 .. 1.25
+extra = "elastic"               # Stage 1 extra augmentation (v2_geometric.py)
+
+[val_loss]
+epochs = "cellpose"             # val loss at epoch 5 and every 10 epochs (as in v1; also keeps the RNG sequence identical)
+
+[extra_aug]
+p = 0.50
+sigma = 16.00
+max_disp = 4.00
+margin = 64

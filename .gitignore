@@ -72,3 +72,8 @@ active_learning/**/demo_cycle/
 active_learning_2.0/*
 !active_learning_2.0/README.md
 !active_learning_2.0/*.py
+
+# --- Weights & Biases (any folder) ---
+# Local run folders that wandb creates wherever a logging script runs (e.g. experiments/cpdino_pipeline_v2/wandb/).
+# The tracked data lives on wandb.ai; these are only the local sync buffer and can contain local paths.
+wandb/
