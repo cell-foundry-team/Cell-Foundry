@@ -1,0 +1,30 @@
+{
+  "task": "zero-shot, generic downloaded weights, no fine-tuning",
+  "split": "human_bf_v1",
+  "split_fingerprint": "dc45da08f4f0",
+  "split_seed": 42,
+  "subset": "val",
+  "images": [
+    "CLD-AIM-04 HUMAN 10x Training Positiv_15",
+    "CLD-AIM-04 HUMAN 10x Training Positiv_18",
+    "CLD-AIM-04 HUMAN 10x Training Positiv_3"
+  ],
+  "flow_threshold": 0.4,
+  "cellprob_threshold": 0.0,
+  "diameter": "default",
+  "normalize": "cellpose default",
+  "device": "mps (Apple M4 Pro)",
+  "versions": {
+    "python": "3.12.14",
+    "cellpose": "4.2.1.1",
+    "torch": "2.14.1",
+    "opencv": "5.0.0",
+    "cuda": null,
+    "gpu": null
+  },
+  "date": "2026-12-06T21:13:55",
+  "test_used": false,
+  "cpdino-vitb/weights_sha256": "3ed4c06a3963ab13ff377d4e2957174aaaf637434eb031ae9931fcbfaf9a217f",
+  "cpsam/weights_sha256": "e1440429eb384f95afe32bcba6510f90d518eaedc917ede549bed6804004abe2",
+  "wandb_url": "https://wandb.ai/pavinsp-technical-university-of-applied-sciences-w-rzbu/cellfoundry/runs/fcx77vyl"
+}

@@ -1,0 +1,6 @@
+fold,picked,val_err_default,val_err_picked
+0,niter2000+flow0.6,9.044,2.415
+1,niter2000+flow0.6,11.177,2.367
+2,niter2000+flow0.6,9.991,2.245
+3,bsize512+flow0.6,15.848,6.17
+4,niter2000+flow0.6,12.672,3.047

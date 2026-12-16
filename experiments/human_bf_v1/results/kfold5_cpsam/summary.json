@@ -1,0 +1,14 @@
+{
+  "arm": "cpsam",
+  "setting": "cellprob 0, flow 0.6, niter 2000, seed 0",
+  "abs_err": 2.8413333333333335,
+  "baseline_abs_err": 3.2205333333333335,
+  "median_abs_err": 1.958,
+  "worst_abs_err": 15.96,
+  "signed_err": -1.2336,
+  "dice": 0.8793400000000001,
+  "f1_50": 0.5805933333333334,
+  "images_better": 9,
+  "folds_better": 4,
+  "better": false
+}

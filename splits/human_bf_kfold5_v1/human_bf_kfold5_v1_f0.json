@@ -1,0 +1,53 @@
+{
+  "name": "human_bf_kfold5_v1_f0",
+  "seed": 42,
+  "fingerprint": "4b2350598493",
+  "group_dir_name": "Training_human_bf",
+  "n_images": 15,
+  "fold": 0,
+  "n_folds": 5,
+  "splits": {
+    "train": [
+      "CLD-AIM-04 HUMAN 10x Training Positiv_1",
+      "CLD-AIM-04 HUMAN 10x Training Positiv_10",
+      "CLD-AIM-04 HUMAN 10x Training Positiv_11",
+      "CLD-AIM-04 HUMAN 10x Training Positiv_15",
+      "CLD-AIM-04 HUMAN 10x Training Positiv_17",
+      "CLD-AIM-04 HUMAN 10x Training Positiv_18",
+      "CLD-AIM-04 HUMAN 10x Training Positiv_3",
+      "CLD-AIM-04 HUMAN 10x Training Positiv_4",
+      "CLD-AIM-04 HUMAN 10x Training Positiv_8"
+    ],
+    "val": [
+      "CLD-AIM-04 HUMAN 10x Training Positiv_12",
+      "CLD-AIM-04 HUMAN 10x Training Positiv_7",
+      "CLD-AIM-04 HUMAN 10x Training Positiv_9"
+    ],
+    "test": [
+      "CLD-AIM-04 HUMAN 10x Training Positiv_13",
+      "CLD-AIM-04 HUMAN 10x Training Positiv_2",
+      "CLD-AIM-04 HUMAN 10x Training Positiv_6"
+    ]
+  },
+  "fat_share_pct": {
+    "CLD-AIM-04 HUMAN 10x Training Positiv_1": 41.395,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_10": 52.992,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_11": 73.31,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_15": 44.417,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_17": 36.051,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_18": 40.398,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_3": 44.635,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_4": 38.749,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_8": 41.918,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_12": 37.938,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_7": 50.58,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_9": 44.329,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_13": 44.383,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_2": 40.191,
+    "CLD-AIM-04 HUMAN 10x Training Positiv_6": 62.254
+  },
+  "excluded_test_of_human_bf_v1": [],
+  "note": "val = used only to choose prediction settings; test = the held-out images of this fold.",
+  "created": "2026-12-06T22:13:42",
+  "script": "make_human_kfold.py"
+}

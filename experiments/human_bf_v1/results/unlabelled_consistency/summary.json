@@ -1,0 +1,17 @@
+{
+  "n_images": 36,
+  "setting": "cellprob 0, flow 0.6, niter 2000, 5 fold models seed 0",
+  "mean_fat_pct": 44.494166666666665,
+  "min_fat_pct": 31.83,
+  "max_fat_pct": 56.0,
+  "mean_sd_across_models": 0.7452777777777777,
+  "max_sd_across_models": 1.66,
+  "n_images_sd_over_3pp": 0,
+  "worst_images": [
+    "Human_Zeiss_D21_10x_7.tiff",
+    "Human_Zeiss_D21_10x_25.tiff",
+    "Human_Zeiss_D21_10x_10.tiff",
+    "Human_Zeiss_D21_10x_17.tiff",
+    "Human_Zeiss_D21_10x_33.tiff"
+  ]
+}

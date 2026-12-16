@@ -1,0 +1,44 @@
+{
+  "name": "human_ph_kfold4_v1_f1",
+  "seed": 0,
+  "fingerprint": "179d6d9127f6",
+  "fold": 1,
+  "n_folds": 4,
+  "group_dir_name": "Training_human_ph_rgb",
+  "n_images": 10,
+  "splits": {
+    "train": [
+      "Human_Incucyte_A2_2_07d12h00m",
+      "Human_Incucyte_A2_2_08d12h00m",
+      "Human_Incucyte_A2_2_10d12h00m",
+      "VID3860_A6_2_19d12h00m",
+      "VID3860_B5_2_19d12h00m"
+    ],
+    "val": [
+      "VID3860_B1_2_19d12h00m",
+      "VID3860_B2_2_19d12h00m"
+    ],
+    "test": [
+      "VID3860_A5_2_19d12h00m",
+      "VID3860_B3_2_19d12h00m",
+      "VID3860_B4_2_19d12h00m"
+    ]
+  },
+  "fat_share_pct": {
+    "Human_Incucyte_A2_2_07d12h00m": 3.222,
+    "Human_Incucyte_A2_2_08d12h00m": 5.009,
+    "Human_Incucyte_A2_2_10d12h00m": 7.855,
+    "VID3860_A5_2_19d12h00m": 25.646,
+    "VID3860_A6_2_19d12h00m": 17.324,
+    "VID3860_B1_2_19d12h00m": 13.186,
+    "VID3860_B2_2_19d12h00m": 3.532,
+    "VID3860_B3_2_19d12h00m": 8.796,
+    "VID3860_B4_2_19d12h00m": 0.96,
+    "VID3860_B5_2_19d12h00m": 4.787
+  },
+  "left_out": [
+    "VID3860_B6_2_19d12h00m"
+  ],
+  "created": "2026-12-08T15:17:16",
+  "script": "make_human_ph_folds.py"
+}

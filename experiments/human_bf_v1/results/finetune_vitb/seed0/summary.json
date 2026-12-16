@@ -1,0 +1,10 @@
+{
+  "fat_pct_abs_error_mean": 10.516666666666667,
+  "fat_pct_error_mean": -10.516666666666667,
+  "fg_dice_mean": 0.7933666666666667,
+  "F1@0.5_mean": 0.5844333333333335,
+  "n_pred_mean": 238.0,
+  "train_minutes": 11.1,
+  "final_train_loss": 1.2230033286743693,
+  "wandb_url": "https://wandb.ai/pavinsp-technical-university-of-applied-sciences-w-rzbu/cellfoundry/runs/trt2zzpk"
+}

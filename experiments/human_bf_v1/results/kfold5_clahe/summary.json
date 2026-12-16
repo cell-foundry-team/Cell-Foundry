@@ -1,0 +1,14 @@
+{
+  "arm": "clahe",
+  "setting": "cellprob 0, flow 0.6, niter 2000, seed 0",
+  "abs_err": 3.2409999999999997,
+  "baseline_abs_err": 3.2205333333333335,
+  "median_abs_err": 2.082,
+  "worst_abs_err": 15.871,
+  "signed_err": -1.8538,
+  "dice": 0.87636,
+  "f1_50": 0.5808599999999999,
+  "images_better": 8,
+  "folds_better": 3,
+  "better": false
+}

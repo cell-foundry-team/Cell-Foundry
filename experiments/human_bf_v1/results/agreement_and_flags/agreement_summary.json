@@ -1,0 +1,66 @@
+{
+  "default": {
+    "found_by_1": {
+      "cells": 911,
+      "share_pct": 20.4,
+      "match_annotation_iou50_pct": 23.9,
+      "match_annotation_iou30_pct": 49.7
+    },
+    "found_by_2": {
+      "cells": 771,
+      "share_pct": 17.3,
+      "match_annotation_iou50_pct": 33.9,
+      "match_annotation_iou30_pct": 64.5
+    },
+    "found_by_3": {
+      "cells": 2776,
+      "share_pct": 62.3,
+      "match_annotation_iou50_pct": 55.2,
+      "match_annotation_iou30_pct": 81.7
+    },
+    "fat_any": {
+      "abs_err": 12.74,
+      "signed_err": -12.74
+    },
+    "fat_two_plus": {
+      "abs_err": 17.4,
+      "signed_err": -17.4
+    },
+    "fat_all3": {
+      "abs_err": 22.78,
+      "signed_err": -22.78
+    }
+  },
+  "flow06": {
+    "found_by_1": {
+      "cells": 1167,
+      "share_pct": 22.0,
+      "match_annotation_iou50_pct": 18.5,
+      "match_annotation_iou30_pct": 40.4
+    },
+    "found_by_2": {
+      "cells": 832,
+      "share_pct": 15.7,
+      "match_annotation_iou50_pct": 30.5,
+      "match_annotation_iou30_pct": 54.9
+    },
+    "found_by_3": {
+      "cells": 3312,
+      "share_pct": 62.4,
+      "match_annotation_iou50_pct": 50.2,
+      "match_annotation_iou30_pct": 78.5
+    },
+    "fat_any": {
+      "abs_err": 8.83,
+      "signed_err": -8.83
+    },
+    "fat_two_plus": {
+      "abs_err": 13.0,
+      "signed_err": -13.0
+    },
+    "fat_all3": {
+      "abs_err": 17.8,
+      "signed_err": -17.8
+    }
+  }
+}
